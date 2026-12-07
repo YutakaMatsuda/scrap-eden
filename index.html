@@ -3147,7 +3147,7 @@ const WAKE_OP=[
   {w:ME,t:'……行ってくるね。',op:[53,.5,.5,1]},
 ];
 const TOWN_INTRO=[{t:'17歳の私の腕と脚は、もう義体になっている。\n……いつ付けたのか、思い出せない。'},{t:'ボトムタウン。\n上から落ちてくる物を拾って売り、みんな、その日その日を食いつないでいる。'},
-  {t:'広場のマーケットには、武具屋、オイルとパックの店、端末の店が並ぶ。\n縦穴へ持っていく道具は、ここでそろえられる。'},
+  {t:'広場のマーケットには、武具屋、オイルとパックの店、チップと端末の店が並ぶ。\n縦穴へ持っていく道具は、ここでそろえられる。'},
   {t:'広場のATMでは、稼いだお金を貯金に預けられる。\nエデンへの移住費も、ATMで貯金から払う。'},
   {t:'工房の職人は、作業用の腕と脚のマイナスを、ただで直してくれる。'},
   {t:'準備ができたら、「縦穴へ出発」。\n（人や建物の隣で決定ボタンを押すと、話しかけられる）'}];
@@ -3466,14 +3466,14 @@ function departDialog(){if(blocked())return;const sv=mem.savings||0,eo=mem.cStag
   b.push({label:'やめる',fn:closeDialog});
   openDialog('縦穴へ出発',gearText()+(leaveComm&&endCount()>0?'\n通信機：置いていく（ハードモード）':'')+'\n持ち出し袋：'+(bag.length?bag.map(bagName).join('、'):'なし')+'\n所持金 '+yen(mem.cash||0)+'（全部持っていく。倒れると失う）\n貯金 '+yen(sv)+((mem.boss||0)?'':'\n（区画の主を倒すと、貨物エレベーターでその先の階から出発できる）'),b,closeDialog)}
 function depart(f,plain,hard){dlg=null;$('dlg').hidden=true;const h=!!hard||(leaveComm&&endCount()>0);leaveComm=false;newGame(f,plain,h)}
-function makeStock(){const b=mem.boss||0,st=[{it:kit(),p:80},{it:batt(),p:60},{it:tape(),p:120},{it:gren(),p:300},(t=>{const c=chip(t);return {it:c,p:Math.round(basePrice(c)*1.5/10)*10}})(randomChipType(true)),{it:term(5),p:600},{it:thaw(),p:150}];
+function makeStock(){const b=mem.boss||0,st=[{it:kit(),p:80},{it:batt(),p:60},{it:tape(),p:120},{it:gren(),p:300},...[true,false].map(st=>{let t,n=0;do{t=randomChipType(true);n++}while(STAFF.has(t)!==st&&n<200);if(STAFF.has(t)!==st)t=st?'warp':'map';const c=chip(t);return {it:c,p:Math.round(basePrice(c)*1.5/10)*10}}),{it:term(5),p:600},{it:thaw(),p:150}];
   if(b>=1)st.push({it:oil2(),p:400},{it:batt2(),p:300},{it:hterm(),p:500});
   if(b>=2)st.push({it:empg(),p:350},{it:frame(),p:900});
   for(let i=0;i<3;i++){const t=1+rnd(Math.min(3,1+b)),slot=Math.random()<.5?'arm':'leg';st.push({it:makePart(slot,pick((slot==='arm'?ARMS:LEGS).filter(x=>x.t===t))),p:400*t,part:true})}
   return st}
 const plainText=h=>String(h).replace(/<br>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
-const STOCK_KIND=o=>{const k=o.it.kind;if(['kit','bat','tape','thaw','oil2','bat2'].includes(k))return 'oil';if(k==='chip'||isTermK(o.it)||k==='hterm'||k==='sterm'||k==='xterm'||k==='circ')return 'term';return 'arms'};
-const MKT={arms:{t:'武具屋',who:'おやじ',talk:()=>pick(TOWN_TALK.shop)},oil:{t:'オイルとパックの店',who:'おばさん',talk:()=>pick(['オイルとENパックなら、うちだよ。','揚げ物用じゃないからね、こっちのオイルは。','テープは多めに持っていきな。'])},term:{t:'端末の店',who:'青年',talk:()=>pick(['端末なら、掘り出し物もあるよ。','名前の分からない端末？ 中身は使ってみるまで分からないさ。','データ化端末は、ひとつあると便利だよ。'])}};
+const STOCK_KIND=o=>{const k=o.it.kind;if(['kit','bat','tape','thaw','oil2','bat2'].includes(k))return 'oil';if(k==='chip'&&!STAFF.has(o.it.type))return 'oil';if(k==='chip'||isTermK(o.it)||k==='hterm'||k==='sterm'||k==='xterm'||k==='circ')return 'term';return 'arms'};
+const MKT={arms:{t:'武具屋',who:'おやじ',talk:()=>pick(TOWN_TALK.shop)},oil:{t:'オイルとパックの店',who:'おばさん',talk:()=>pick(['オイルとENパックなら、うちだよ。','揚げ物用じゃないからね、こっちのオイルは。','テープは多めに持っていきな。'])},term:{t:'チップと端末の店',who:'青年',talk:()=>pick(['チップと端末なら、掘り出し物もあるよ。','チップの色？ 中身は使ってみるまで分からないさ。','データ化端末は、ひとつあると便利だよ。'])}};
 function shopDialog(msg,sel,kind){kind=kind||'arms';const M=MKT[kind],bag=mem.bag||(mem.bag=[]),sv=mem.cash||0,full=bag.length>=BAGMAX;if(!townStock)townStock=makeStock();
   const L=townStock.filter(o=>STOCK_KIND(o)===kind);
   const why=o=>o.sold?'売り切れ':full?'持ち出し袋がいっぱい':sv<o.p?'所持金が足りない':'';
