@@ -831,7 +831,7 @@ const LEGS=[
 ];
 const AB={
   hack:{s:'ハッキング',d:'隣のロボットを20ターン乗っ取り、仲間として戦わせる（ボス・店番には効かない）',act:'乗っ取る',en:6},
-  norust:{s:'錆びない',d:'錆びない（カーボンアームなどから、合成端末でほかのパーツに引き継げる）'},
+  norust:{s:'錆びない',d:'錆びる攻撃やトラップを受けても、このパーツは錆びない'},
   grab:{s:'剥ぎ取り',d:'倒した敵がパーツを落としやすい'},
   knock:{s:'吹き飛ばし',d:'殴った敵を2マス吹き飛ばす。壁や敵にぶつかると追加ダメージ'},
   dig:{s:'掘削',d:'壁に向かって移動すると掘れる（耐久を2使う）'},
@@ -6246,11 +6246,12 @@ townSet(1,7,'#','G');townSet(1,30,'#','S');
 townSet(3,1,'.','d');townSet(3,2,'.','d');townSet(3,3,'.','d');
 townSet(10,1,'.','d');townSet(11,1,'.','d');
 townSet(11,43,'.','d');
-/* ハシゴなどの選択肢：十字キーと重ならない側に出し、出た直後の押しっぱなし・連打では選ばれないようにする */
+/* ハシゴなどの選択肢：十字キーのやや下に出し、出た直後の押しっぱなし・連打では選ばれないようにする */
 let dlgOpenAt=0,dlgFreshDown=false;
 {const _od=openDialog;openDialog=function(){const r=_od.apply(this,arguments);dlgOpenAt=performance.now();dlgFreshDown=false;try{hwStop()}catch(e){}
   try{const box=document.querySelector('#dlg .dbox'),pad=$('pad');box.style.marginTop='';box.style.marginBottom='';
-    if(document.body.classList.contains('tpad')&&pad&&box){const pr=pad.getBoundingClientRect(),vh=innerHeight,low=(pr.top+pr.height/2)>vh/2;box.style.marginTop=low?'0':'auto';box.style.marginBottom=low?'auto':'0'}}catch(e){}
+    if(document.body.classList.contains('tpad')&&pad&&box){const pr=pad.getBoundingClientRect(),vh=innerHeight;box.style.marginTop='0';box.style.marginBottom='auto';
+      const br=box.getBoundingClientRect();let top=pr.bottom+10;if(top+br.height>vh-4)top=Math.max(4,vh-br.height-4);box.style.marginTop=Math.max(0,top-br.top)+'px'}}catch(e){}
   return r}}
 $('dlg').addEventListener('pointerdown',e=>{if(performance.now()-dlgOpenAt>120)dlgFreshDown=true},true);
 $('dlg').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;
