@@ -1482,7 +1482,7 @@ const HOJO={'作業用アーム':'布の作業手袋','鉄パイプ腕':'鉄パ�
 const hojo=()=>!!(player&&player.practice);
 {const hj=f=>function(){const s=f.apply(this,arguments);return hojo()&&typeof s==='string'?s.replace(/腕パーツ/g,'腕の補助具').replace(/脚パーツ/g,'脚の補助具').replace(/パーツ/g,'補助具'):s};equipHTML=hj(equipHTML);itemDesc=hj(itemDesc)}
 function hojoFix(){if(!hojo()||typeof document==='undefined'||!document.createTreeWalker)return;for(const id of ['dq','status','equip','log']){const r=$(id);if(!r)continue;const w=document.createTreeWalker(r,4);let n;while((n=w.nextNode()))if(n.nodeValue.indexOf('パーツ')>=0)n.nodeValue=n.nodeValue.replace(/([腕脚])パーツ/g,'$1の補助具').replace(/パーツ/g,'補助具')}}
-{const _r=renderIW;renderIW=function(){const v=_r.apply(this,arguments);hojoFix();return v};const _f=refresh;refresh=function(){const v=_f.apply(this,arguments);try{document.body.classList.toggle('kid',hojo())}catch(e){}hojoFix();return v}}
+{const _r=renderIW;renderIW=function(){const v=_r.apply(this,arguments);hojoFix();return v};const _f=refresh;refresh=function(){const v=_f.apply(this,arguments);try{document.body.classList.toggle('kid',hojo()&&!ADULT_ST)}catch(e){}hojoFix();return v}}
 
 const pBase=b=>hojo()&&HOJO[b]||b;const hpL=()=>hojo()?'体力':'ボディ耐久';
 function nameOf(it){if(isUnk(it))return 'Unknown（'+(it.kind==='part'?pBase(it.base):unkLabel(it))+'）';if(it.kind==='part')return pBase(it.base)+(it.tune?(it.tune>0?'+':'')+it.tune:'')+(it.coat?'［防錆］':'')+(it.frozen?'［凍結］':'');if(isTerm2(it))return it.name+'［残り'+it.ch+'回］';if(it.kind==='xterm')return it.name+'［残り'+it.ch+'個］';if(it.kind==='ear')return it.name+(it.frozen?'［凍結］':'')+(it.worn?'（装備中）':'');
@@ -2562,9 +2562,6 @@ function genPracticeF1(){pfKey='';map=grid(0);seen=grid(false);tint=grid(0);room
   const y=15,h=5,w=4,cy=y+2,N=7,SP=7;
   for(let k=0;k<N;k++){const x=3+k*SP;rooms.push({x,y,w,h,type:'normal'});for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)map[j][i]=1;
     if(k<N-1)for(let i=x+w;i<x+SP;i++)map[cy][i]=1}
-  for(let k=0;k<N;k++){const x=3+k*SP;
-    for(let i=x;i<x+w;i++){const n=rnd(3),m=rnd(3);for(let q=1;q<=n;q++)map[y-q][i]=1;for(let q=0;q<m;q++)map[y+h+q][i]=1}
-    for(let j=y;j<y+h;j++){if(j===cy)continue;if(k>0&&rnd(2))map[j][x-1]=1;if(k<N-1&&rnd(2))map[j][x+w]=1;if(k===0&&rnd(2))map[j][x-2]=1}}
   const c=r=>center(r);
   player.x=c(rooms[0]).x;player.y=c(rooms[0]).y;
   const e=c(rooms[N-1]);map[e.y][e.x]=2;stairs={x:e.x,y:e.y};
@@ -2584,7 +2581,7 @@ function gorgify(){for(const r of rooms){
     for(let i=r.x;i<r.x+r.w;i++){if(rnd(10)<6){const n=1+rnd(2);for(let q=1;q<=n;q++){const yy=r.y-q;if(yy>2&&map[yy][i]===0)map[yy][i]=1;else break}}
       if(rnd(10)<6){const n=1+rnd(2);for(let q=0;q<n;q++){const yy=r.y+r.h+q;if(yy<H-3&&map[yy][i]===0)map[yy][i]=1;else break}}}
     for(let j=r.y;j<r.y+r.h;j++){if(rnd(10)<5&&r.x-1>2&&map[j][r.x-1]===0)map[j][r.x-1]=1;if(rnd(10)<5&&r.x+r.w<W-3&&map[j][r.x+r.w]===0)map[j][r.x+r.w]=1}}}
-function genPractice(){if(depth===1&&!player.train){genPracticeF1();return}genLevel({noItems:true});gorgify();foes=[];items=[];traps=[];spawnAt=Infinity;roomObstacles=[];
+function genPractice(){if(depth===1&&!player.train){genPracticeF1();return}genLevel({noItems:true});foes=[];items=[];traps=[];spawnAt=Infinity;roomObstacles=[];
   for(const r of rooms){r.type='normal';for(let j=r.y;j<r.y+r.h;j++)for(let i=r.x;i<r.x+r.w;i++){tint[j][i]=0;if(map[j][i]===3)map[j][i]=1}}
   const mids=rooms.slice(1,-1),last=rooms[rooms.length-1];
   const spare=()=>{const a=mids.filter(r=>r.type==='normal');return a.length?a:rooms.filter(r=>r.type==='normal')};
@@ -3150,7 +3147,7 @@ const WAKE_OP=[
   {w:ME,t:'……行ってくるね。',op:[53,.5,.5,1]},
 ];
 const TOWN_INTRO=[{t:'17歳の私の腕と脚は、もう義体になっている。\n……いつ付けたのか、思い出せない。'},{t:'ボトムタウン。\n上から落ちてくる物を拾って売り、みんな、その日その日を食いつないでいる。'},
-  {t:'広場のマーケットには、武具屋、オイルとパックの店、端末とチップの店が並ぶ。\n縦穴へ持っていく道具は、ここでそろえられる。'},
+  {t:'広場のマーケットには、武具屋、オイルとパックの店、端末の店が並ぶ。\n縦穴へ持っていく道具は、ここでそろえられる。'},
   {t:'広場のATMでは、稼いだお金を貯金に預けられる。\nエデンへの移住費も、ATMで貯金から払う。'},
   {t:'工房の職人は、作業用の腕と脚のマイナスを、ただで直してくれる。'},
   {t:'準備ができたら、「縦穴へ出発」。\n（人や建物の隣で決定ボタンを押すと、話しかけられる）'}];
@@ -3353,7 +3350,7 @@ function renderStory(){const p=story.pages[story.i],w=$('stWho'),op=opOn(story.p
   if(op){$('st').classList.add('op');opLay();opShow(p)}else if($('st').classList.contains('op'))opClear();
   $('stKV').hidden=!intro;{const k5=hojo()&&p.w===SIS,sf=!!p.sf||k5,fc=$('stFace');fc.hidden=intro||(p.w!==ME&&!sf);fc.classList.toggle('hero-head',!sf);fc.style.background=sf?'#0b0a09 url('+(k5?KID_SIS5:SIS_FACE)+') center/cover no-repeat':''}
   w.textContent=p.w||'';w.classList.toggle('sis',p.w===SIS);
-  const t=$('stText');t.textContent=p.t;t.style.animation='none';void t.offsetWidth;t.style.animation='';
+  const t=$('stText');t.textContent=p.t;t.style.fontSize='';t.style.maxHeight='';requestAnimationFrame(()=>stFit(t));t.style.animation='none';void t.offsetWidth;t.style.animation='';
   $('st').classList.toggle('dark',!!p.dark);$('stPg').textContent=(story.i+1)+' / '+story.pages.length;
   $('stNext').textContent=story.i===story.pages.length-1?'閉じる':'次へ';$('stNext').focus({preventScroll:true})}
 function nextStory(){if(!story)return;story.i++;
@@ -3476,7 +3473,7 @@ function makeStock(){const b=mem.boss||0,st=[{it:kit(),p:80},{it:batt(),p:60},{i
   return st}
 const plainText=h=>String(h).replace(/<br>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
 const STOCK_KIND=o=>{const k=o.it.kind;if(['kit','bat','tape','thaw','oil2','bat2'].includes(k))return 'oil';if(k==='chip'||isTermK(o.it)||k==='hterm'||k==='sterm'||k==='xterm'||k==='circ')return 'term';return 'arms'};
-const MKT={arms:{t:'武具屋',who:'おやじ',talk:()=>pick(TOWN_TALK.shop)},oil:{t:'オイルとパックの店',who:'おばさん',talk:()=>pick(['オイルとENパックなら、うちだよ。','揚げ物用じゃないからね、こっちのオイルは。','テープは多めに持っていきな。'])},term:{t:'端末とチップの店',who:'青年',talk:()=>pick(['端末とチップ、掘り出し物もあるよ。','チップの色？ 中身は使ってみるまで分からないさ。','データ化端末は、ひとつあると便利だよ。'])}};
+const MKT={arms:{t:'武具屋',who:'おやじ',talk:()=>pick(TOWN_TALK.shop)},oil:{t:'オイルとパックの店',who:'おばさん',talk:()=>pick(['オイルとENパックなら、うちだよ。','揚げ物用じゃないからね、こっちのオイルは。','テープは多めに持っていきな。'])},term:{t:'端末の店',who:'青年',talk:()=>pick(['端末なら、掘り出し物もあるよ。','名前の分からない端末？ 中身は使ってみるまで分からないさ。','データ化端末は、ひとつあると便利だよ。'])}};
 function shopDialog(msg,sel,kind){kind=kind||'arms';const M=MKT[kind],bag=mem.bag||(mem.bag=[]),sv=mem.cash||0,full=bag.length>=BAGMAX;if(!townStock)townStock=makeStock();
   const L=townStock.filter(o=>STOCK_KIND(o)===kind);
   const why=o=>o.sold?'売り切れ':full?'持ち出し袋がいっぱい':sv<o.p?'所持金が足りない':'';
@@ -6238,6 +6235,25 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,()=>{prompt('コピーしてください',s)});else prompt('コピーしてください',s)}
 },true);
 window.addEventListener('keydown',e=>{if(!$('fbDlg')||$('fbDlg').hidden)return;e.stopPropagation();if(e.key==='Escape')fbClose()},true);
+/* 5年後の夢の場面では、練習中でも大人（17歳）の顔を使う */
+let ADULT_ST=false;
+{const _ss2=showStory;showStory=function(pages,onEnd){try{ADULT_ST=!!(pages&&pages[0]&&typeof FIVE_YEARS!=='undefined'&&pages[0]===FIVE_YEARS[0]);document.body.classList.toggle('kid',hojo()&&!ADULT_ST)}catch(e){}return _ss2(pages,onEnd)}}
+function stFit(t){if(!t||$('st').hidden)return;let fs=parseFloat(getComputedStyle(t).fontSize)||14,n=0;while(t.scrollHeight>t.clientHeight+1&&fs>12&&n<16){fs-=.5;t.style.fontSize=fs+'px';n++}if(t.scrollHeight>t.clientHeight+1)t.style.maxHeight='none'}
+/* 町の行き止まりをなくす（つながっていない通路の先をつなぐ・先のない小道を閉じる） */
+function townSet(r,c,ch,mt){TOWN_MAP[r]=TOWN_MAP[r].slice(0,c)+ch+TOWN_MAP[r].slice(c+1);if(mt)TOWN_MAT[r]=TOWN_MAT[r].slice(0,c)+mt+TOWN_MAT[r].slice(c+1)}
+townSet(1,7,'#','G');townSet(1,30,'#','S');
+townSet(3,1,'.','d');townSet(3,2,'.','d');townSet(3,3,'.','d');
+townSet(10,1,'.','d');townSet(11,1,'.','d');
+townSet(11,43,'.','d');
+/* ハシゴなどの選択肢：十字キーと重ならない側に出し、出た直後の押しっぱなし・連打では選ばれないようにする */
+let dlgOpenAt=0,dlgFreshDown=false;
+{const _od=openDialog;openDialog=function(){const r=_od.apply(this,arguments);dlgOpenAt=performance.now();dlgFreshDown=false;try{hwStop()}catch(e){}
+  try{const box=document.querySelector('#dlg .dbox'),pad=$('pad');box.style.marginTop='';box.style.marginBottom='';
+    if(document.body.classList.contains('tpad')&&pad&&box){const pr=pad.getBoundingClientRect(),vh=innerHeight,low=(pr.top+pr.height/2)>vh/2;box.style.marginTop=low?'0':'auto';box.style.marginBottom=low?'auto':'0'}}catch(e){}
+  return r}}
+$('dlg').addEventListener('pointerdown',e=>{if(performance.now()-dlgOpenAt>120)dlgFreshDown=true},true);
+$('dlg').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;
+  if(e.detail>0&&(!dlgFreshDown||performance.now()-dlgOpenAt<350)){e.preventDefault();e.stopImmediatePropagation()}},true);
 resize();loadCfg();showTitle();gpStart();startIdle();
 if(document.fonts)document.fonts.ready.then(()=>draw());
 </script>
