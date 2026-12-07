@@ -819,6 +819,7 @@ const ARMS=[
   {n:'高周波ブレード腕',atk:11,acc:10,t:4,ab:'blade'},
   {n:'火炎放射腕',atk:12,acc:0,t:5,ab:'pierce'},{n:'鎖分銅腕',atk:11,acc:5,t:5,ab:'reach'},{n:'吸電アーム',atk:12,acc:0,t:5,ab:'leech'},{n:'解体ハンマー',atk:17,acc:-15,t:5},
   {n:'荷電粒子砲腕',atk:14,acc:0,t:6,ab:'beam'},{n:'双刃チェーンソー',atk:12,acc:-5,t:6,ab:'twin'},{n:'雷撃アーム',atk:16,acc:5,t:6,ab:'stunarm'},
+  {n:'カーボンアーム',atk:3,acc:10,t:1,ab:'norust',frag:.5},
 ];
 const LEGS=[
   {n:'作業用レッグ',def:0,eva:5,t:0,ab:'norust'},{n:'鉄骨レッグ',def:2,eva:0,t:1},{n:'バネ脚',def:0,eva:15,t:1,ab:'spring'},
@@ -830,7 +831,7 @@ const LEGS=[
 ];
 const AB={
   hack:{s:'ハッキング',d:'隣のロボットを20ターン乗っ取り、仲間として戦わせる（ボス・店番には効かない）',act:'乗っ取る',en:6},
-  norust:{s:'錆びない',d:'錆びない（合成端末で、ほかのパーツに引き継げる）'},
+  norust:{s:'錆びない',d:'錆びない（カーボンアームなどから、合成端末でほかのパーツに引き継げる）'},
   grab:{s:'剥ぎ取り',d:'倒した敵がパーツを落としやすい'},
   knock:{s:'吹き飛ばし',d:'殴った敵を2マス吹き飛ばす。壁や敵にぶつかると追加ダメージ'},
   dig:{s:'掘削',d:'壁に向かって移動すると掘れる（耐久を2使う）'},
@@ -880,7 +881,7 @@ const APEX_MINION={n:'番人の子機',g:'x',c:'#d8d8d0',hp:22,atk:13,def:2,eva:
 const SIS_DEF={arm:{n:'妹の腕',atk:4,acc:10,t:4,ab:'sisarm'},leg:{n:'妹の脚',def:2,eva:10,t:4,ab:'sisleg'}};
 function sisPart(slot){const p=makePart(slot,SIS_DEF[slot]);p.maxdur=0;p.dur=0;p.sis=true;return p}
 const bothSis=()=>!!(player&&player.arm.sis&&player.leg.sis);
-function makePart(slot,b,tune=0){const p={kind:'part',slot,base:b.n,t:b.t,tune,g:slot==='arm'?')':']',maxdur:DUR[b.t]||0};p.dur=p.maxdur;if(b.ab)p.ab=b.ab;
+function makePart(slot,b,tune=0){const p={kind:'part',slot,base:b.n,t:b.t,tune,g:slot==='arm'?')':']',maxdur:Math.round((DUR[b.t]||0)*(b.frag||1))};p.dur=p.maxdur;if(b.ab)p.ab=b.ab;
   if(slot==='arm'){p.bAtk=b.atk;p.bAcc=b.acc||0}else{p.bDef=b.def;p.bEva=b.eva;p.bAcc=b.acc||0}return p}
 function ps(p){const lv=(typeof player!=='undefined'&&player&&player.lv)||1;
   if(p.slot==='arm'){const g=p.ab==='sisarm'?lv:0;return{atk:Math.max(1,p.bAtk+p.tune+g),acc:p.bAcc+p.tune*2}}
@@ -1474,7 +1475,7 @@ const shield=n=>player.barrier>0?Math.max(1,Math.ceil(n/2)):n;
 function stunFoe(f,n){f.stun=Math.max(f.stun||0,f.boss?Math.min(n,3):n)}
 const grid=v=>Array.from({length:H},()=>Array(W).fill(v));
 const chipLbl=t=>{if(!chipLabel[t]){const u=new Set(Object.keys(chipLabel).filter(k=>STAFF.has(k)===STAFF.has(t)).map(k=>chipLabel[k]));chipLabel[t]=COLORS.find(c=>!u.has(c))||'無地'}return chipLabel[t]};
-const HOJO={'作業用アーム':'布の作業手袋','鉄パイプ腕':'鉄パイプの手甲','油圧クロー':'油圧つかみ具','ロケットフィスト':'ばね仕掛けの籠手','掘削ドリル腕':'手回しドリル籠手','電磁ガン腕':'電磁銃の手甲','磁力クロー':'磁石つきグローブ',
+const HOJO={'作業用アーム':'布の作業手袋','カーボンアーム':'カーボンの手甲','鉄パイプ腕':'鉄パイプの手甲','油圧クロー':'油圧つかみ具','ロケットフィスト':'ばね仕掛けの籠手','掘削ドリル腕':'手回しドリル籠手','電磁ガン腕':'電磁銃の手甲','磁力クロー':'磁石つきグローブ',
   '重機アーム':'重機の外骨格腕','回転ノコ腕':'丸ノコ籠手','パイルバンカー':'杭打ち籠手','高周波ブレード腕':'振動ナイフ籠手','火炎放射腕':'火炎放射籠手','鎖分銅腕':'鎖分銅の籠手','吸電アーム':'吸電グローブ','解体ハンマー':'解体ハンマーの籠手',
   '荷電粒子砲腕':'粒子砲の手甲','双刃チェーンソー':'双刃チェーンソー籠手','雷撃アーム':'雷撃グローブ',
   '作業用レッグ':'ゴム長靴','鉄骨レッグ':'鉄骨の脚当て','バネ脚':'ばね靴','ローラー脚':'ローラー靴','静音脚':'布巻きの靴','補強フレーム脚':'補強フレームの脚当て','装甲キャタピラ':'キャタピラ靴','跳躍ジェット脚':'ジェット靴',
@@ -2486,7 +2487,7 @@ function pickUp(auto){const it=itemAt(player.x,player.y);
   if(it.kind==='pug'){finishPractice(it);return true}
   if(it.kind==='cash'){items=items.filter(i=>i!==it);player.money+=it.value;sfx('coin');say(it.name+' を取り返した。'+yen(it.value)+'。','good');return true}
   if(it.kind==='scrap'&&!it.shop&&!it.consign){takeItem(it);return true}
-  if(it.shop&&!it.consign&&auto&&keeperPeaceful()&&!dlg){stopTravel();const full=invN()>=INVMAX;openDialog('棚の品',nameOf(it)+'　'+yen(payPrice(it))+(it.feat?'（目玉商品）':'')+'\n'+plainText(itemDesc(it)),[{label:'手に取る'+(full?'（所持品がいっぱい）':''),primary:!full,disabled:full,fn:()=>{closeDialog();if(itemAt(player.x,player.y)===it&&invN()<INVMAX)takeItem(it);refresh()}},{label:'入れ替える（所持品の物を売りに出して、これを手に取る）',disabled:!player.inv.some(x=>!FIXED(x)),fn:()=>{closeDialog();footSwap(it)}},{label:'何もしない',fn:closeDialog}],closeDialog);return false}
+  if(it.shop&&!it.consign&&auto&&keeperPeaceful()&&!dlg){stopTravel();const full=invN()>=INVMAX;openDialog('棚の品',nameOf(it)+'　'+yen(payPrice(it))+(it.feat?'（目玉商品）':'')+'\n'+plainText(itemDesc(it)),[{label:'手に取る'+(full?'（所持品がいっぱい）':''),disabled:full,fn:()=>{closeDialog();if(itemAt(player.x,player.y)===it&&invN()<INVMAX)takeItem(it);refresh()}},{label:'入れ替える（所持品の物を売りに出して、これを手に取る）',disabled:!player.inv.some(x=>!FIXED(x)),fn:()=>{closeDialog();footSwap(it)}},{label:'何もしない',primary:true,fn:closeDialog}],closeDialog,{focus:2});return false}
   if(it.shop&&auto&&keeperPeaceful()){say(it.consign?'売りに出した '+nameOf(it)+'（買取 '+yen(it.consign)+'）。Gで取り消せる。':'棚に '+nameOf(it)+'（'+yen(payPrice(it))+'）。Gで手に取る。','loot');return false}
   if(invN()>=INVMAX&&!FIXED(it)){say('所持品がいっぱいで '+nameOf(it)+' を持てない。所持品の「足元」から交換できる。','bad');if(!auto)fullAlert(it);return false}
   takeItem(it);return true}
@@ -2756,7 +2757,7 @@ function labPartMat(base){const L=partMates(base);
     fn:()=>{const k=player.inv.indexOf(m);if(k<0)return;const before=nameOf(base);player.inv.splice(k,1);base.tune+=m.tune;if(base.maxdur)base.dur=Math.max(base.dur,m.dur);if(m.coat)base.coat=true;if(base.dur>Math.ceil((base.maxdur||0)*.2))delete base.warned;
       sfx('mech');say(before+' と '+nameOf(m)+' を合成して、'+nameOf(base)+' になった。','good');openLab(nameOf(base)+' になった。')}})),{label:'やめる',fn:()=>openLab()}],()=>openLab())}
 /* ---------- アイテム使用 ---------- */
-function consume(i){const it=player.inv.splice(i,1)[0];if(it.unpaid)player.debt=(player.debt||0)+buyPrice(it)}
+function consume(i){const it=player.inv.splice(i,1)[0];if(it.unpaid&&it.kind!=='part')player.debt=(player.debt||0)+buyPrice(it)}
 /* 使う物の出どころ：所持品・データ化端末・足元。take＝使い切ったら消す、put＝付け替えで外した物をその場所へ */
 function srcInv(i){const it=player.inv[i];return {it,take:()=>{const k=player.inv.indexOf(it);if(k>=0)consume(k)},put:o=>{const k=player.inv.indexOf(it);player.inv[k>=0?k:i]=o},where:'所持品'}}
 function srcTerm(t,j){const it=t.data[j];return {it,take:()=>{const k=t.data.indexOf(it);if(k>=0)t.data.splice(k,1)},put:o=>{const k=t.data.indexOf(it);if(k>=0)t.data[k]=o;else t.data.push(o)},where:'データ化端末'}}
@@ -4604,7 +4605,7 @@ function itemDesc(it){if(isUnk(it))return it.kind==='part'?'未識別の'+(it.sl
     return (it.slot==='arm'?'腕｜攻撃 '+a.atk+' ('+delta(a.atk,b.atk)+')　命中 '+delta(a.acc,b.acc):'脚｜防御 '+a.def+' ('+delta(a.def,b.def)+')　回避 '+a.eva+' ('+delta(a.eva,b.eva)+')'+(a.acc?'　命中 '+a.acc:''))+'　'+durText(it)+'　回路 '+abKeys(it).length+'/'+slotsOf(it)+abTxt(it).map(t=>'<br><span class="abl">'+t+'</span>').join('')}
   case'pugf':return 'ボディ耐久が満タンまで回復する。ボトムタウンのパグパグ屋で揚げた、パグパグ';case'kit':return 'ボディ耐久を25回復';case'bat':return 'ENを50回復';case'frame':return '最大ボディ耐久+5（自分か仲間に使う）';case'coat':return '腕か脚をひとつ選んでコーティングする。錆を一度だけ防ぐ（防ぐと剥がれる。また塗れる）';case'ear':return PIERD[it.type]+'<br>'+(it.worn?'着けている（2つまで着けられる）':'2つまで着けられる');case'xterm':return '所持品を、自宅の端末（家の通信機の台）へ送れる。縦穴の中でも、その場で使える。残り'+it.ch+'個';
   case'term':{const d=it.data||[];return (d.length?'中身：'+d.map(x=>esc(nameOf(x))).join('、'):'中身は空')+'<br>所持品を'+it.cap+'個までデータ化して持ち歩ける'}
-  case'thaw':return '凍結した腕と脚を解凍する';case'hterm':return 'ボディ耐久を、最大の半分だけ回復する。残り'+it.ch+'回（尽きると壊れる）';case'sterm':return '同じ部位の腕・脚を入れると、先に入っているパーツに合成される。同じ種類ならチューン値も足される（装着中のパーツには合成できない）。特性（回路）はパーツの回路スロットの数まで（作業用の「錆びない」も引き継げる）<br>残り'+it.ch+'回<br>'+((it.data||[]).length?'中身：'+it.data.map(x=>esc(nameOf(x))).join('、'):'中身は空')+'<br>「分解する」と端末はなくなり、中の物が出てくる';case'tape':return '腕か脚を選んで、耐久を20回復';case'oil2':return 'ボディ耐久を80回復';case'bat2':return 'ENを全回復';case'empg':return '見えている敵すべてを5ターンしびれさせる';
+  case'thaw':return '凍結した腕と脚を解凍する';case'hterm':return 'ボディ耐久を、最大の半分だけ回復する。残り'+it.ch+'回（尽きると壊れる）';case'sterm':return '同じ部位の腕・脚を入れると、先に入っているパーツに合成される。同じ種類ならチューン値も足される（装着中のパーツには合成できない）。特性（回路）はパーツの回路スロットの数まで（「錆びない」はカーボンアームなどから引き継げる。データ化された作業用アーム・レッグは入れられない）<br>残り'+it.ch+'回<br>'+((it.data||[]).length?'中身：'+it.data.map(x=>esc(nameOf(x))).join('、'):'中身は空')+'<br>「分解する」と端末はなくなり、中の物が出てくる';case'tape':return '腕か脚を選んで、耐久を20回復';case'oil2':return 'ボディ耐久を80回復';case'bat2':return 'ENを全回復';case'empg':return '見えている敵すべてを5ターンしびれさせる';
   case'gren':return '見えている敵すべてに'+(12+effD()*2)+'ダメージ（マッピングオイルを使った階では、画面上の敵すべて）';case'chip':return known.has(it.type)?CHIPD[it.type]+(STAFF.has(it.type)?'<br>残り'+chipN(it)+'回。投げて敵や仲間に当てても効く（残り0回なら、効果を出して消える）':''):(STAFF.has(it.type)?'未識別。向いている方向へ撃つと、当たった敵で効果が分かる':'未識別。使うと効果が分かる');
   case'circ':return AB[it.ab].d+(AB[it.ab].en?'（EN'+AB[it.ab].en+'）':'')+'<br>'+(LEG_AB.has(it.ab)?'脚':'腕')+'パーツの空いた回路に焼き付ける。いっぱいなら、どれかと入れ替える';
   case'tm':return TMD[it.type]+(it.type==='trap'?'<br>敵に投げて当てると、大爆発する（周り2マス）':'')+'<br>残り'+it.ch+'回'+(TM_PUSH.has(it.type)?'':'<br>'+((it.data||[]).length?'中身：'+it.data.map(x=>esc(nameOf(x))).join('、'):'中身は空'))+'<br>「分解する」と端末はなくなり、中の物が出てくる';case'comm':return '妹とつながっている。持っていると地図が届き、遠くまで見える。使うと帰還信号を送れる。固定アイテム（所持品の数に入らず、手放せない）';case'pug':return '谷の奥に落ちたばかりの、金持ちの残飯。洗って油で揚げて食べる。町でも売られている';case'oldcomm':return '人間だったころの私が、最後まで握っていた通信機'+(eden?'。妹の腕と脚を装着すると、帰還信号を送れる':'');case'scrap':return '使うとスクラップ袋に入る（'+yen(it.value)+'）'}return ''}
