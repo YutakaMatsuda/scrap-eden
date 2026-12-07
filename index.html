@@ -2586,7 +2586,7 @@ function genPractice(){if(depth===1&&!player.train){genPracticeF1();return}genLe
   const mids=rooms.slice(1,-1),last=rooms[rooms.length-1];
   const spare=()=>{const a=mids.filter(r=>r.type==='normal');return a.length?a:rooms.filter(r=>r.type==='normal')};
   const put=(it,r)=>{const q=freeIn(r||pick(spare()));if(q)items.push({...it,x:q.x,y:q.y})};
-  const foe=r=>{const q=freeIn(r||pick(spare()));if(q)spawnFoe(pick(floorPool()),q)};
+  const foe=r=>{const q=freeIn(r||pick(spare()));if(q)spawnFoe(FOES.find(f=>f.n==='ジャンク野犬'),q)};
   const trap=(type,shown)=>{for(let t=0;t<60;t++){const q=freeIn(pick(spare()));if(q&&!trapAt(q.x,q.y)&&!itemAt(q.x,q.y)&&!trapBad(q.x,q.y)&&cheb(q.x,q.y,player.x,player.y)>2){traps.push({x:q.x,y:q.y,type:type||pick(Object.keys(TRAPS)),shown:!!shown});return}}};
   const paint=(r,t)=>{for(let j=r.y;j<r.y+r.h;j++)for(let i=r.x;i<r.x+r.w;i++)tint[j][i]=t};
   const pickRoom=()=>{const a=mids.filter(r=>r.type==='normal');return a.find(r=>r.w*r.h>=12)||a[0]};
@@ -2818,7 +2818,7 @@ function synthMenu(S){const A=partPairs().length>0,B=traitBases().length>0;
   if(!A&&!B){say('合成できる組がない。（チューン：同じ種類の腕か脚が2つ／特性：同じ部位のパーツが2つ）');refresh();return}
   openDialog('合成端末','何を合成する？\n残り'+S.it.ch+'回',[
     {label:'チューン値を足す（同じ種類どうし）',disabled:!A,primary:A,fn:()=>synthTune(S)},
-    {label:'特性を合成する（同じ部位どうし・1パーツに最大2つ）',disabled:!B,primary:!A,fn:()=>synthTrait(S)},
+    {label:'特性を合成する（同じ部位どうし・回路の上限まで）',disabled:!B,primary:!A,fn:()=>synthTrait(S)},
     {label:'やめる',fn:closeDialog}],closeDialog)}
 function synthTune(S){const L=partPairs();
   openDialog('合成端末：チューン','残す方のパーツを選ぶ（同じ種類のパーツと合成できる）\n残り'+S.it.ch+'回',[...L.map(p=>({label:partLabel(p),fn:()=>synthMat(S,p)})),{label:'やめる',fn:closeDialog}],closeDialog)}
@@ -2827,11 +2827,11 @@ function synthTrait(S){const L=traitBases();
 function synthTraitMat(S,base){const L=traitMates(base);
   openDialog('合成端末：特性','素材にするパーツを選ぶ。素材は消え、特性が移る。\n残す方：'+partLabel(base)+'［'+abNames(base)+'］',[...L.map(m=>({label:partLabel(m)+'［'+abNames(m)+'］',fn:()=>{
     const keys=[...new Set([...abKeys(base),...abKeys(m)])];
-    if(keys.length<=2){applyTraits(S,base,m,keys);return}
-    const pairs=[];for(let a=0;a<keys.length;a++)for(let b=a+1;b<keys.length;b++)pairs.push([keys[a],keys[b]]);
-    openDialog('合成端末：特性','特性は2つまで。残す組み合わせを選ぶ。',[...pairs.map(pr=>({label:AB[pr[0]].s+'＋'+AB[pr[1]].s,fn:()=>applyTraits(S,base,m,pr)})),{label:'やめる',fn:closeDialog}],closeDialog)}})),{label:'やめる',fn:closeDialog}],closeDialog)}
+    const cap=slotsOf(base),drop=L=>{if(L.length<=cap){applyTraits(S,base,m,L);return}
+      openDialog('合成端末：特性',nameOf(base)+' の回路は'+cap+'つまで。外す回路を選ぶ（あと'+(L.length-cap)+'つ）。',[...L.map(q=>({label:'外す：'+AB[q].s,fn:()=>{closeDialog();drop(L.filter(y=>y!==q))}})),{label:'やめる',fn:closeDialog}],closeDialog)};
+    drop(keys)}})),{label:'やめる',fn:closeDialog}],closeDialog)}
 function applyTraits(S,base,m,keys){const k=player.inv.indexOf(m);if(k<0)return;closeDialog();const before=nameOf(base);
-  player.inv.splice(k,1);base.ab=keys[0];if(keys[1])base.ab2=keys[1];else delete base.ab2;
+  player.inv.splice(k,1);setAbs(base,keys);
   sfx('mech');say(before+' に '+nameOf(m)+' の特性を合成した。特性：'+abNames(base)+'。','good');synthDone(S)}
 function synthMat(S,base){const L=partMates(base);
   openDialog('合成端末：チューン','素材にするパーツを選ぶ。チューン値が足される。\n残す方：'+partLabel(base),[...L.map(m=>({label:partLabel(m)+' → '+base.base+((base.tune+m.tune)?((base.tune+m.tune)>0?'+':'')+(base.tune+m.tune):''),
