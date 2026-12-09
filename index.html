@@ -3115,7 +3115,7 @@ const PRACTICE_INTRO=[
 ];
 const PRACTICE_FLOOR={
   1:[{w:SIS,t:'おねえちゃん、まっすぐな道だね。'},{w:ME,t:'ひとつずつ、やってみよう。'},{t:'（この先は一本道。柵の前でやることをすませると、柵が開く。\n困ったら、柵に向かって移動するとヒントが出る。\nまずは、矢印キー、テンキー、または画面の矢印ボタンで歩いてみよう）'}],
-  2:[{w:SIS,t:'……さっきの犬より、へんなのがいる。'},{w:ME,t:'この先は、ジャンクの野良がふえるよ。私のうしろにいてね。'},{w:SIS,t:'わたしも、この棒でたたく！'},{t:'（敵に向かって移動すると攻撃する。妹も、木の棒で少しだけたたく。\n壁の角をはさんだ斜めには、移動も攻撃もできない。敵も同じ。\n「^」のマークは罠。見えている罠は、よけて通る）'}],
+  2:[{w:SIS,t:'……さっきの犬がいっぱいいるよ'},{w:ME,t:'この先は、ジャンクの野良がふえるよ。私のうしろにいてね。'},{w:SIS,t:'わたしも、この棒でたたく！'},{t:'（敵に向かって移動すると攻撃する。妹も、木の棒で少しだけたたく。\n壁の角をはさんだ斜めには、移動も攻撃もできない。敵も同じ。\n「^」のマークは罠。見えている罠は、よけて通る）'}],
   3:[{t:'谷の中ほどに、ジャンクの買い取り小屋がある。\n古い店番ロボが一台、ずっと店を開けている。'},{w:SIS,t:'おねえちゃん、あのロボット、パグパグ売ってる？'},{w:ME,t:'ううん。売ってるのは、オイルとか、部品だけ。\n拾ったスクラップを売れば、少しは買えるよ。'},{w:SIS,t:'じゃあ、わたしも、ひろうの てつだう！'},{t:'（店番ロボに向かって移動すると、話しかけられる。\nスクラップ袋のスクラップは、ここで半額で売れる）'}],
   4:[{t:'崖の下に、だれも使っていないメンテナンスラボがあった。\n上から落ちてきた端末が、まだ動いている。'},{w:SIS,t:'おねえちゃんの うでのやつ、ここで なおせる？'},{w:ME,t:'うん。お金があれば、少しだけ。\nこのへんには、名前の分からない物も落ちてるから、気をつけてね。'},{t:'（部屋の中央のラボ端末に向かって移動すると、補給・修理・チューン・合成ができる。\n名前が「Unknown」の物は未識別。使うか、識別オイルを使うと正体が分かる）'}],
   5:[{w:SIS,t:'……くさい。おはな、まがっちゃう。'},{w:ME,t:'がまんして。この谷の、いちばん奥だよ。'},{w:SIS,t:'ねえ、おねえちゃん。\n雲の上の人は、まいにち なにを たべてるの？'},{w:ME,t:'……あったかい、できたてのごはん、かな。'},{w:SIS,t:'いつか、おねえちゃんと いっしょに たべたいな。'},{w:ME,t:'うん。いつか、いっしょに行こう。'},{t:'（グレネードは「投げる」と、落ちた所の周りの敵にダメージ。\nいちばん奥の部屋に、パグパグがある）'}],
@@ -3359,7 +3359,7 @@ function renderStory(){const p=story.pages[story.i],w=$('stWho'),op=opOn(story.p
   if(op){$('st').classList.add('op');opLay();opShow(p)}else if($('st').classList.contains('op'))opClear();
   $('stKV').hidden=!intro;{const k5=hojo()&&p.w===SIS,sf=!!p.sf||k5,fc=$('stFace');fc.hidden=intro||(p.w!==ME&&!sf);fc.classList.toggle('hero-head',!sf);fc.style.background=sf?'#0b0a09 url('+(k5?KID_SIS5:SIS_FACE)+') center/cover no-repeat':''}
   w.textContent=p.w||'';w.classList.toggle('sis',p.w===SIS);
-  const t=$('stText');t.textContent=p.t;t.style.fontSize='';t.style.maxHeight='';requestAnimationFrame(()=>stFit(t));t.style.animation='none';void t.offsetWidth;t.style.animation='';
+  const t=$('stText');t.textContent=p.t;requestAnimationFrame(()=>stFit(t));t.style.animation='none';void t.offsetWidth;t.style.animation='';
   $('st').classList.toggle('dark',!!p.dark);$('stPg').textContent=(story.i+1)+' / '+story.pages.length;
   $('stNext').textContent=story.i===story.pages.length-1?'閉じる':'次へ';$('stNext').focus({preventScroll:true})}
 function nextStory(){if(!story)return;story.i++;
@@ -4825,7 +4825,7 @@ function renderIW(){if(!iw)return;{const sb=$('invSort');if(sb)sb.hidden=!(iw.mo
   const tagOf=(it,R)=>R&&R.bag?'<span class="tg">'+(scrBag().n?scrBag().n+'個 '+yen(scrBag().v):'空')+'</span>':R&&R.foot&&it.consign?'<span class="tg">売却待ち '+yen(it.consign)+'</span>':R&&R.foot&&it.shop?'<span class="tg unp">'+(it.feat?'目玉 ':'')+'売り物</span>':
     it.unpaid?'<span class="tg unp">未払い</span>':it.kind==='part'&&(!it.sis||it.coat)?'<span class="tg">'+[it.sis||it.unk?'':'T'+it.t].filter(Boolean).join(' ')+'</span>':'<span></span>';
   const row=(it,k,no,R)=>'<div class="r'+(k===cur?' on':'')+(R&&(R.foot||R.bag||R.fixed)?' ex':'')+(R&&(R.eq||R.wear)?' eqr':'')+(R&&R.bag?' bag':'')+'" data-i="'+k+'"><span class="no">'+no+'</span>'+glyphHTML(it,'gl')+'<span class="nm">'+esc(R&&R.data?'（データ）'+nm(it):R&&R.bag?'スクラップ袋':R&&R.wear?String(nm(it)).replace('（装備中）',''):nm(it))+'</span>'+tagOf(it,R)+'</div>';
-  let lh=m.rows.map((r,k)=>row(r.it,k,r.no,r)).join('');
+  let lh=m.rows.map((r,k)=>row(r.it,k,r.no,r)+(r.all&&m.rows.length>1?'<div class="sellsep">1つずつ売る</div>':'')).join('');
   if(m.add)lh+='<div class="r add'+(cur===m.rows.length?' on':'')+'" data-i="'+m.rows.length+'"><span class="no"></span><span class="gl">＋</span><span class="nm">所持品から入れる</span><span></span></div>';
   $('dqList').innerHTML=lh||'<div class="r off">'+m.empty+'</div>';
   const r0=m.rows[cur],it=r0&&r0.it;let h='';
@@ -6247,7 +6247,7 @@ window.addEventListener('keydown',e=>{if(!$('fbDlg')||$('fbDlg').hidden)return;e
 /* 5年後の夢の場面では、練習中でも大人（17歳）の顔を使う */
 let ADULT_ST=false;
 {const _ss2=showStory;showStory=function(pages,onEnd){try{ADULT_ST=!!(pages&&pages[0]&&typeof FIVE_YEARS!=='undefined'&&pages[0]===FIVE_YEARS[0]);document.body.classList.toggle('kid',hojo()&&!ADULT_ST)}catch(e){}return _ss2(pages,onEnd)}}
-function stFit(t){if(!t||$('st').hidden)return;let fs=parseFloat(getComputedStyle(t).fontSize)||14,n=0;while(t.scrollHeight>t.clientHeight+1&&fs>12&&n<16){fs-=.5;t.style.fontSize=fs+'px';n++}if(t.scrollHeight>t.clientHeight+1)t.style.maxHeight='none'}
+function stFit(t){if(!t||$('st').hidden||!story)return;const pg=story.pages,fs=getComputedStyle(t).fontSize,key=$('st').clientWidth+'/'+fs;if(pg._fitK!==key){const cur=t.textContent,fc=$('stFace'),fh=fc.hidden,intro=pg===INTRO&&!opOn(pg);t.style.minHeight='0';t.style.maxHeight='none';let m=0;for(const q of pg){fc.hidden=intro||(q.w!==ME&&!(q.sf||(hojo()&&q.w===SIS)));t.textContent=q.t||'';m=Math.max(m,t.scrollHeight)}fc.hidden=fh;t.textContent=cur;pg._fitH=m;pg._fitK=key}const H=Math.max(parseFloat(fs)*4.8,pg._fitH||0);t.style.minHeight=t.style.maxHeight=H+'px';try{if($('st').classList.contains('op'))opLay()}catch(e){}}
 /* 町の行き止まりをなくす（つながっていない通路の先をつなぐ・先のない小道を閉じる） */
 function townSet(r,c,ch,mt){TOWN_MAP[r]=TOWN_MAP[r].slice(0,c)+ch+TOWN_MAP[r].slice(c+1);if(mt)TOWN_MAT[r]=TOWN_MAT[r].slice(0,c)+mt+TOWN_MAT[r].slice(c+1)}
 townSet(1,7,'#','G');townSet(1,30,'#','S');
@@ -6264,6 +6264,8 @@ let dlgOpenAt=0,dlgFreshDown=false;
 $('dlg').addEventListener('pointerdown',e=>{if(performance.now()-dlgOpenAt>120)dlgFreshDown=true},true);
 $('dlg').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;
   if(e.detail>0&&(!dlgFreshDown||performance.now()-dlgOpenAt<350)){e.preventDefault();e.stopImmediatePropagation()}},true);
+/* スクラップ売却画面の仕切り */
+{const st=document.createElement('style');st.textContent='#dqList .sellsep{display:flex;align-items:center;gap:8px;margin:8px 6px 6px;color:var(--amber,#e0a040);font-size:.8em;letter-spacing:.1em}#dqList .sellsep::before,#dqList .sellsep::after{content:"";flex:1;border-top:2px solid currentColor;opacity:.7}';document.head.appendChild(st)}
 resize();loadCfg();showTitle();gpStart();startIdle();
 if(document.fonts)document.fonts.ready.then(()=>draw());
 </script>
