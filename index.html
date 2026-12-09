@@ -2986,7 +2986,7 @@ function zapChip(it,dx,dy){if(blocked())return;const t=it.type;player.dir=[dx,dy
   if(!hit){say((known.has(t)?CHIPN[t]:unkName(t))+' の光は、何にも当たらなかった。');endTurn();return}
   if(!known.has(t)){known.add(t);say(unkName(t)+'は '+CHIPN[t]+' だった。','good')}
   chipHit(t,hit,dx,dy);endTurn()}
-function chipHit(t,f,dx,dy){if(f.peaceful){say(f.n+'には効かなかった。');return}f.awake=true;if(f.disguised){f.disguised=false;say('スクラップに化けていた'+f.n+'だ！','bad')}
+function chipHit(t,f,dx,dy){if(f.keeper&&f.peaceful){say('店番ロボにチップが当たった。店番ロボが怒った！','bad');shopAlarm()}if(f.peaceful){say(f.n+'には効かなかった。');return}f.awake=true;if(f.disguised){f.disguised=false;say('スクラップに化けていた'+f.n+'だ！','bad')}
   switch(t){
     case'stop':stunFoe(f,10);pop(f.x,f.y,'…','#9fc8e8');say(f.n+'が停止した。','good');break;
     case'warp':if(f.boss||f.sz||f.keeper){say(f.n+'には効かなかった。');break}teleport(f);say(f.n+'が、どこかへ飛ばされた。','good');break;
