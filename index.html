@@ -606,7 +606,7 @@ canvas{image-rendering:pixelated}
 
 <div class="wrap">
   <header>
-    <h1>スクラップエデン<small id="ver">テスト版 2026.12.06</small><span class="dbgbadge" id="dbgBadge" hidden>DEBUG</span></h1>
+    <h1>スクラップエデン<small id="ver">テスト版 2026.12.16</small><span class="dbgbadge" id="dbgBadge" hidden>DEBUG</span></h1>
     <div class="sub">軌道エレベーターの縦穴に積もったパーツとゴミの山、ガベージダンジョン。上へ行くほど、貴重なガベージが眠っている。だから誰もが、高く高く登る。妹とふたりで、エデンへ行くために。</div>
   </header>
 
@@ -719,6 +719,16 @@ canvas{image-rendering:pixelated}
     </div>
   </div>
 </div>
+
+<div id="fbDlg" hidden><div class="fbBox" role="dialog" aria-label="感想を送る">
+<h3>感想を送る</h3>
+<p class="fbNote">送り先は作者です。下の内容がLINEのメッセージになります。</p>
+<label>どこまで進んだ？<select id="fbProg"><option>練習だけ</option><option>1〜10F</option><option>11〜20F</option><option>21〜30F</option><option>31〜40F</option><option>41〜50F</option><option>エンディングを見た</option></select></label>
+<label>詰まったところ・分かりにくかったところ<textarea id="fbStuck" rows="2"></textarea></label>
+<label>不具合（いつ・何をしたら・どうなった）<textarea id="fbBug" rows="2"></textarea></label>
+<label>おもしろかったところ・その他<textarea id="fbFun" rows="2"></textarea></label>
+<div class="fbBtns"><button type="button" id="fbLine">LINEで送る</button><button type="button" id="fbCopy">コピー</button><button type="button" id="fbClose">閉じる</button></div>
+<p class="fbMsg" id="fbMsg"></p></div></div>
 
 <script>
 const W=50,H=34,MAXD=50,INVMAX=15,FOV=7,MAXALLY=2;
@@ -6443,13 +6453,4 @@ function bgmWant(){
 function bgmTick(){try{const w=bgmWant();if(w!==undefined)bgmPlay(w)}catch(e){}}
 setInterval(bgmTick,400);
 </script>
-<div id="fbDlg" hidden><div class="fbBox" role="dialog" aria-label="感想を送る">
-<h3>感想を送る</h3>
-<p class="fbNote">送り先は作者です。下の内容がLINEのメッセージになります。</p>
-<label>どこまで進んだ？<select id="fbProg"><option>練習だけ</option><option>1〜10F</option><option>11〜20F</option><option>21〜30F</option><option>31〜40F</option><option>41〜50F</option><option>エンディングを見た</option></select></label>
-<label>詰まったところ・分かりにくかったところ<textarea id="fbStuck" rows="2"></textarea></label>
-<label>不具合（いつ・何をしたら・どうなった）<textarea id="fbBug" rows="2"></textarea></label>
-<label>おもしろかったところ・その他<textarea id="fbFun" rows="2"></textarea></label>
-<div class="fbBtns"><button type="button" id="fbLine">LINEで送る</button><button type="button" id="fbCopy">コピー</button><button type="button" id="fbClose">閉じる</button></div>
-<p class="fbMsg" id="fbMsg"></p></div></div>
 </body></html>
