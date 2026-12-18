@@ -731,7 +731,7 @@ canvas{image-rendering:pixelated}
 <p class="fbMsg" id="fbMsg"></p></div></div>
 
 <script>
-const W=50,H=34,MAXD=50,INVMAX=15,FOV=7,MAXALLY=2;
+const W=50,H=34,MAXD=50,INVMAX=20,FOV=7,MAXALLY=2;
 const SLOTKEY='scrapEden.slot.v1',SLOTN=3,slotKey=(b,n)=>n>1?b+'.s'+n:b;
 let SLOT=1;try{const s=+localStorage.getItem(SLOTKEY);if(s>=1&&s<=SLOTN)SLOT=s}catch(e){}
 let SAVEKEY=slotKey('scrapEden.save.v1',SLOT);
@@ -766,16 +766,16 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- データ ---------- */
 const FOES=[
   {n:'ジャンク野犬',g:'d',c:'#b9a27a',hp:6,atk:3,def:0,eva:10,z:1,min:1,b:1,xp:3},
-  {n:'錆ドローン',g:'r',c:'#7fc8c0',hp:8,atk:3,def:1,eva:18,z:1,min:1,b:1,xp:4},
+  {n:'錆ドローン',g:'r',c:'#7fc8c0',hp:7,atk:3,def:1,eva:8,z:1,min:1,b:1,xp:4},
   {n:'オイルスライム',g:'o',c:'#a39a62',hp:11,atk:3,def:0,eva:0,z:1,min:2,b:1,xp:6,ab:'rust'},
   {n:'スリ・ドローン',g:'f',c:'#e8b74a',hp:9,atk:2,def:0,eva:25,z:1,min:2,b:1,xp:8,ab:'steal'},
-  {n:'屑鉄あさり',g:'s',c:'#d08850',hp:13,atk:5,def:1,eva:5,z:1,min:2,b:1,xp:7},
+  {n:'屑鉄あさり',g:'s',c:'#d08850',hp:10,atk:4,def:0,eva:5,z:1,min:2,b:1,xp:7},
   {n:'放電クラゲ',g:'q',c:'#9fc8e8',hp:12,atk:4,def:0,eva:10,z:1,min:3,b:1,xp:9,ab:'drain'},
   {n:'ナノスウォーム',g:'n',c:'#b8c4c0',hp:10,atk:4,def:0,eva:15,z:1,min:6,b:2,xp:5,ab:'split'},
-  {n:'追いはぎ',g:'H',c:'#e3584a',hp:16,atk:6,def:2,eva:12,z:1,min:6,b:2,xp:12},
-  {n:'ハイエナバイク',g:'b',c:'#e07a5a',hp:14,atk:4,def:1,eva:15,z:1,min:6,b:2,xp:12,ab:'fast'},
-  {n:'砲台タレット',g:'T',c:'#c9c2b0',hp:16,atk:6,def:3,eva:0,z:1,min:7,b:2,xp:14,ab:'turret'},
-  {n:'ミミック缶',g:'m',c:'#f2e6c8',hp:20,atk:8,def:2,eva:5,z:1,min:8,b:2,xp:16,ab:'mimic'},
+  {n:'追いはぎ',g:'H',c:'#e3584a',hp:14,atk:5,def:1,eva:12,z:1,min:6,b:2,xp:12},
+  {n:'ハイエナバイク',g:'b',c:'#e07a5a',hp:10,atk:3,def:1,eva:15,z:1,min:6,b:2,xp:12,ab:'fast'},
+  {n:'砲台タレット',g:'T',c:'#c9c2b0',hp:16,atk:5,def:2,eva:0,z:1,min:7,b:2,xp:14,ab:'turret'},
+  {n:'ミミック缶',g:'m',c:'#f2e6c8',hp:14,atk:6,def:2,eva:5,z:1,min:8,b:2,xp:16,ab:'mimic'},
   {n:'重機サイボーグ',g:'G',c:'#c9c2b0',hp:26,atk:9,def:3,eva:0,z:2,min:11,b:3,xp:24},
   {n:'回収ロボ',g:'h',c:'#b5c27a',hp:20,atk:8,def:2,eva:10,z:2,min:11,b:3,xp:22,ab:'hoard'},
   {n:'配管ワーム',g:'w',c:'#8fb07a',hp:22,atk:8,def:1,eva:10,z:2,min:11,b:3,xp:24,ab:'regen'},
@@ -897,7 +897,7 @@ function ps(p){const lv=(typeof player!=='undefined'&&player&&player.lv)||1;
   if(p.slot==='arm'){const g=p.ab==='sisarm'?lv:0;return{atk:Math.max(1,p.bAtk+p.tune+g),acc:p.bAcc+p.tune*2}}
   const g=p.ab==='sisleg'?Math.floor(lv/2):0;return{def:Math.max(0,p.bDef+p.tune+g),eva:p.bEva+p.tune*2,acc:p.bAcc||0}}
 const tierMax=d=>Math.min(6,1+Math.floor((d+3)/7));
-function randomPart(d){const top=tierMax(d),maxT=Math.random()<.06?Math.min(6,top+1):top,minT=Math.max(1,top-2),slot=Math.random()<.5?'arm':'leg';
+function randomPart(d,fs){const top=tierMax(d),maxT=Math.random()<.06?Math.min(6,top+1):top,minT=Math.max(1,top-2),slot=fs||(Math.random()<.5?'arm':'leg');
   const pool=(slot==='arm'?ARMS:LEGS).filter(b=>b.t>=minT&&b.t<=maxT),r=Math.random();
   const p=makePart(slot,pick(pool),r<.2?-1:r<.65?0:r<.9?1:2);if(p.maxdur)p.dur=Math.max(1,Math.round(p.maxdur*(.5+Math.random()*.5)));if(Math.random()<.07)p.fz=1;return p}
 function normPart(p,slot){if(p)delete p.frozen;if(!p||p.kind!=='part'||p.slot!==slot)return makePart(slot,slot==='arm'?ARMS[0]:LEGS[0]);
@@ -1286,12 +1286,13 @@ function decideId(it,d){if(!it||!chipLabel||!known)return;if(it.kind==='part'){i
   const k=typeKey(it);if(!k||chipLabel['dec:'+k])return;const u=Math.random()<unkP(d);chipLabel['dec:'+k]=u?'u':'k';if(!u)known.add(k)}
 function identify(it){if(!it)return;if(it.kind==='part'){delete it.unk;return}const k=typeKey(it);if(k)known.add(k)}
 function randomItem(d){const it=randomItem0(d);if(!player||!player.practice||player.train)decideId(it,d);return it}
+const BATTLECHIP=['stop','warp','blow','conf','sub','swap'];
 function randomItem0(d){const z=zoneOf(d);let r=Math.random()*113.5;
-  if((r-=28)<0)return randomPart(d);
-  if((r-=7.5)<0)return z>=2&&Math.random()<.2+.12*z?oil2():kit();
+  if((r-=21)<0)return randomPart(d,Math.random()<2/3?'arm':'leg');if((r-=2.5)<0)return chip(pick(BATTLECHIP));
+  if((r-=9.5)<0)return z>=2&&Math.random()<.2+.12*z?oil2():kit();
   if((r-=13)<0)return z>=2&&Math.random()<.15+.1*z?batt2():batt();
   if((r-=6)<0)return tape();if((r-=4)<0)return coat();if((r-=19)<0)return chip(randomChipType());if((r-=3)<0)return term();
-  if((r-=9)<0)return z>=3&&Math.random()<.4?empg():gren();if((r-=4)<0)return thaw();if((r-=3)<0)return hterm();if((r-=2)<0)return sterm();if((r-=3)<0)return pierce();if((r-=1)<0)return xterm();if((r-=4)<0)return tmI(randomTmType());return frame()}
+  if((r-=11.5)<0)return z>=3&&Math.random()<.4?empg():gren();if((r-=4)<0)return thaw();if((r-=3)<0)return hterm();if((r-=2)<0)return sterm();if((r-=3)<0)return pierce();if((r-=1)<0)return xterm();if((r-=4)<0)return tmI(randomTmType());return frame()}
 const TRAPS={shock:'電撃トラップ',rust:'サビの罠',pit:'落とし穴',alarm:'警報装置',drain:'放電トラップ',warp:'ワープ床'};
 
 const ME='私',SIS='妹',SYS='システム',VOICE='声',NORA='ノーラ',AIV='AI',OLDC='古い通信機',CLERK='係員';
@@ -1591,7 +1592,7 @@ function shopServices(f){const P=x=>Math.max(10,Math.round(x*scl()));
     {label:'凍結の解除 '+yen(pThaw),disabled:!fr.length||player.money<pThaw,fn:()=>{closeDialog();pay(pThaw,()=>{fr.forEach(p=>delete p.frozen);say('凍結が解けた。','good')});shopServices(f)}},
     {label:'戻る',fn:()=>{closeDialog();talk(f)}}],()=>{closeDialog();talk(f)})}
 function spawnFoe(b,p,extra={}){const k=zk(depth),hp=Math.max(1,Math.round(b.hp*(1+.04*k)));
-  const f={...b,x:p.x,y:p.y,hp,maxhp:hp,atk:b.atk+Math.floor(k/4)+(depth>10&&!eden?Math.round(b.atk*(.2+.02*(depth-10))):0),xp:Math.round((b.xp||0)*(1+.04*k)),acc:75,awake:false,...extra};
+  const f={...b,x:p.x,y:p.y,hp,maxhp:hp,atk:b.atk+Math.floor(k/4)+(depth>10&&!eden?Math.round(b.atk*(.1+.01*(depth-10))):0),xp:Math.round((b.xp||0)*(1+.04*k)),acc:75,awake:false,...extra};
   if(b.ab==='mimic')f.disguised=true;foes.push(f);return f}
 let spawnAt=0;
 const bandOf=d=>Math.min(10,Math.max(1,Math.ceil(d/5)));
