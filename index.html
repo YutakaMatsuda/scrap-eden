@@ -1288,11 +1288,11 @@ function identify(it){if(!it)return;if(it.kind==='part'){delete it.unk;return}co
 function randomItem(d){const it=randomItem0(d);if(!player||!player.practice||player.train)decideId(it,d);return it}
 const BATTLECHIP=['stop','warp','blow','conf','sub','swap'];
 function randomItem0(d){const z=zoneOf(d);let r=Math.random()*113.5;
-  if((r-=21)<0)return randomPart(d,Math.random()<2/3?'arm':'leg');if((r-=2.5)<0)return chip(pick(BATTLECHIP));
-  if((r-=9.5)<0)return z>=2&&Math.random()<.2+.12*z?oil2():kit();
+  if((r-=16)<0)return randomPart(d,Math.random()<9/16?'arm':'leg');if((r-=4.5)<0)return chip(pick(BATTLECHIP));
+  if((r-=10.5)<0)return z>=2&&Math.random()<.2+.12*z?oil2():kit();
   if((r-=13)<0)return z>=2&&Math.random()<.15+.1*z?batt2():batt();
   if((r-=6)<0)return tape();if((r-=4)<0)return coat();if((r-=19)<0)return chip(randomChipType());if((r-=3)<0)return term();
-  if((r-=11.5)<0)return z>=3&&Math.random()<.4?empg():gren();if((r-=4)<0)return thaw();if((r-=3)<0)return hterm();if((r-=2)<0)return sterm();if((r-=3)<0)return pierce();if((r-=1)<0)return xterm();if((r-=4)<0)return tmI(randomTmType());return frame()}
+  if((r-=13.5)<0)return z>=3&&Math.random()<.4?empg():gren();if((r-=4)<0)return thaw();if((r-=3)<0)return hterm();if((r-=2)<0)return sterm();if((r-=3)<0)return pierce();if((r-=1)<0)return xterm();if((r-=4)<0)return tmI(randomTmType());return frame()}
 const TRAPS={shock:'電撃トラップ',rust:'サビの罠',pit:'落とし穴',alarm:'警報装置',drain:'放電トラップ',warp:'ワープ床'};
 
 const ME='私',SIS='妹',SYS='システム',VOICE='声',NORA='ノーラ',AIV='AI',OLDC='古い通信機',CLERK='係員';
