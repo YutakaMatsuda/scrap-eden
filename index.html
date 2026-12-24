@@ -606,7 +606,7 @@ canvas{image-rendering:pixelated}
 
 <div class="wrap">
   <header>
-    <h1>スクラップエデン<small id="ver">テスト版 2026.12.18</small><span class="dbgbadge" id="dbgBadge" hidden>DEBUG</span></h1>
+    <h1>スクラップエデン<small id="ver">テスト版 2026.12.24</small><span class="dbgbadge" id="dbgBadge" hidden>DEBUG</span></h1>
     <div class="sub">軌道エレベーターの縦穴に積もったパーツとゴミの山、ガベージダンジョン。上へ行くほど、貴重なガベージが眠っている。だから誰もが、高く高く登る。妹とふたりで、エデンへ行くために。</div>
   </header>
 
@@ -3958,9 +3958,10 @@ function floorTile32(x,y){const k=tileKey(x,y),M=MAT[k],tn=tint[y][x]||0,corr=!t
   return t32('F|'+k+'|'+tn+'|'+v+'|'+(corr?1:0)+'|'+sL+sT+(k==='f1'?'|'+(th(x,y,22)%5):''),S=>{const C=matc(k);paintFloor(S,C,corr?M.corr:M.floor,v,corr,sL,sT);if(k==='f1')paintIntakeScrap(S,th(x,y,22)%5,false);
     if(tn){const T=TTINT[tn];const tc=hx(T[1]);for(let j=0;j<32;j++)for(let i=0;i<32;i++)S.tintp(i,j,tc,tn===1?.5:.32)}})}
 let TXI=null;function texImg(k){if(!TXI){TXI={};try{const o=JSON.parse($('texImgs').textContent);for(const n in o){const im=new Image();im.onload=()=>{if(map)refresh()};im.src=o[n];TXI[n]=im}}catch(e){}}const im=TXI[k];return im&&im.complete&&im.naturalWidth?im:null}
-const texOn=()=>!town&&!eden&&!!player&&!player.practice&&depth>=6;
+const texOn=()=>!town&&!eden&&!!player&&!player.practice;
+const texFor=p=>depth<=5?gfxTex(p,depth):texImg(p+zoneOf(depth));
 function drawFloor(x,y,px,py,v){
-  if(texOn()&&!tint[y][x]&&roomAt(x,y)){const im=texImg('f'+zoneOf(depth));if(im){ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(x%8)*32,(y%8)*32,32,32,px,py,TS,TS);
+  if(texOn()&&!tint[y][x]&&roomAt(x,y)){const im=texFor('f');if(im){ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(x%8)*32,(y%8)*32,32,32,px,py,TS,TS);
     const wN=y>0&&map[y-1][x]===0,wW=x>0&&map[y][x-1]===0,wE=x<W-1&&map[y][x+1]===0;if(wN)blit(aoTile('n'),px,py);if(wW)blit(aoTile('w'),px,py);if(wE)blit(aoTile('e'),px,py);
     if(!v){ctx.fillStyle='rgba(4,3,2,.52)';ctx.fillRect(px,py,TS,TS)}return}}
   const c=floorTile32(x,y);
@@ -3972,7 +3973,7 @@ function drawFloor(x,y,px,py,v){
   if(!v){ctx.fillStyle='rgba(4,3,2,.52)';ctx.fillRect(px,py,TS,TS)}}
 function drawWall(x,y,px,py,v){const k=tileKey(x,y),M=MAT[k],front=isFloorAt(x,y+1),h=th(x,y,3)%11;
   const c=front?t32('W|'+k+'|'+(h<3?h+1:0)+(k==='f1'?'|'+(th(x,y,23)%5):''),S=>{paintWall(S,matc(k),M.wall,h<3?h+1:0);if(k==='f1')paintIntakeScrap(S,th(x,y,23)%5,true)}):t32('T|'+k+'|'+(h%6<3?h%6:0),S=>paintTop(S,matc(k),h%6<3?h%6:0));
-  const wim=front&&texOn()?texImg('w'+zoneOf(depth)):null;
+  const wim=front&&texOn()?texFor('w'):null;
   if(wim){ctx.imageSmoothingEnabled=false;ctx.drawImage(wim,(x%8)*32,(y%8)*32,32,32,px,py,TS,TS);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(px,py+TS*.8,TS,TS*.2)}
   else if(c)blit(c,px,py);else{ctx.fillStyle=tpal().wf;ctx.fillRect(px,py,TS,TS)}
   if(!front){const C=matc(k),u=TS/32,w2=Math.max(1,Math.round(u*2)),rim='rgb('+C.rim.join(',')+')',dk='rgba(0,0,0,.45)';
@@ -4074,7 +4075,7 @@ function drawMarketBanner(ox,oy){if(!town||!townBox)return;
 function drawAir(ox,oy,tt){const pk=tpalKey(),A=AIR[pk]||{},P0=tpal(),t=reduceMotion?0:tt,u=TS/16,R=fovR();if(town)townGlow(ox,oy,tt);
   const seenNow=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(vis.has(y*W+x)||allSee());
   for(let vy=0;vy<VH;vy++)for(let vx=0;vx<VW;vx++){const x=ox+vx,y=oy+vy;if(!seenNow(x,y))continue;const px=vx*TS,py=vy*TS;
-    if(!town&&!eden&&!allSee()){const d2=(x-player.x)**2+(y-player.y)**2;if(d2>(R-1.2)**2){ctx.fillStyle='rgba(0,0,0,.30)';ctx.fillRect(px,py,TS,TS)}}
+    if(!town&&!eden&&!allSee()&&!gfxOn()){const d2=(x-player.x)**2+(y-player.y)**2;if(d2>(R-1.2)**2){ctx.fillStyle='rgba(0,0,0,.30)';ctx.fillRect(px,py,TS,TS)}}
     if(A.shaft&&map[y][x]>0){const sh=Math.sin((x*.9-y*.55)*.55+t*.00028);if(sh>.55){ctx.fillStyle='rgba(236,208,140,'+((sh-.55)*.2).toFixed(3)+')';ctx.fillRect(px,py,TS,TS)}}
     if(A.fog&&map[y][x]>0){const n=(Math.sin(x*.55+t*.00045)+Math.sin(y*.8-t*.0003)+Math.sin((x+y)*.27+t*.00025))*A.fog;
       if(n>.35){const hp=hazePuff(P0.fog,n>.9?2:1);if(hp)ctx.drawImage(hp,px-TS/2,py-TS/2,TS*2,TS*2)}}}
@@ -4357,6 +4358,7 @@ function drawHeroC(px,py,o){
   const frame=walking?1+(o._hst|0)*2+(elapsed<MV*.5?0:1):0;
   ctx.imageSmoothingEnabled=false;
   const _hs=(player&&player.practice&&HERO_YOUNG.every(i=>i.complete&&i.naturalWidth===160))?HERO_YOUNG:heroSheets();
+  if(gfxHeroDraw(diag?(_hs?_hs[1]:C_HERO_DIAG):(_hs?_hs[0]:C_HERO_PNG),frame,diag?((y>0?0:1)+(x>0?2:0)):row,px,py))return true;
   if(diag){ctx.drawImage(_hs?_hs[1]:C_HERO_DIAG,frame*32,((y>0?0:1)+(x>0?2:0))*32,32,32,Math.round(px),Math.round(py),TS,TS);return true}
   ctx.drawImage(_hs?_hs[0]:C_HERO_PNG,frame*32,row*32,32,32,Math.round(px),Math.round(py),TS,TS);
   return true;
@@ -4494,6 +4496,117 @@ function drawActorBase(n,px,py,o,tint){if(o&&(o.part||o.thru))return true;if(o&&
   if(A.sd){const w=Math.round((8-2*st.lift)*u),h=Math.max(1,Math.round(u*1.3));ctx.fillStyle='rgba(0,0,0,.36)';ctx.fillRect(Math.round(px+(TS-w)/2),Math.round(py+TS-u*2.4),w,h)}
   ctx.imageSmoothingEnabled=false;if(st.al<1)ctx.globalAlpha=st.al;
   ctx.drawImage(im,Math.round(px+st.dx*u),Math.round(py-st.lift*u),TS,TS);ctx.globalAlpha=1;return true}
+/* ---------- GFX2：縦穴の光と影・奥行き・主人公の輪郭・戦闘の火花（見た目だけ。通行・視界の判定には触れない） ---------- */
+const gfxOn=()=>!town&&!eden&&!!player&&!player.practice;
+const GFX_Z={1:{am:[128,116,112],la:[255,176,92],bk:[30,24,18]},2:{am:[112,128,116],la:[190,255,150],bk:[17,27,20]},3:{am:[136,108,102],la:[255,128,56],bk:[36,18,13]},4:{am:[112,122,142],la:[150,210,255],bk:[16,23,34]},5:{am:[142,142,148],la:[235,245,255],bk:[27,28,31]}};
+const GFX_PROP={d3_0:[255,110,40],d3_2:[255,90,40],d3_5:[255,120,40],d3_7:[255,130,50],d3_3:[90,190,255],d5_0:[110,220,255],d5_2:[120,225,255],d5_5:[120,225,255]};
+const GFX_FOE={'熱線スライム':[255,110,50],'溶鉱ワーム':[255,110,50],'放熱ゴーレム':[255,90,40],'焼却ドローン':[255,140,60],'火花ネズミ':[255,170,80],'放電クラゲ':[120,190,255],'EMPグモ':[120,190,255],'ボルト蝙蝠':[150,190,255]};
+let gfxLow=false,gfxEma=0,gfxN=0,gfxPrev=0;
+/* 動きの途中のコマ間隔を見て、遅い端末では奥の鉄骨とにじむ光を自動で省く */
+function gfxPace(t){const d=t-gfxPrev;gfxPrev=t;if(gfxLow||!fx.raf||d<=0||d>250)return;gfxEma=gfxEma?gfxEma*.95+d*.05:16;if(++gfxN>90&&gfxEma>38)gfxLow=true}
+let gfxM=null,gfxL=null,gfxA=null,gfxMD=null;const gfxPuffC={};
+function gfxPuff(c){const k=c.join(',');if(gfxPuffC[k])return gfxPuffC[k];const q=document.createElement('canvas');q.width=q.height=64;const x=q.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba('+k+',1)');g.addColorStop(.25,'rgba('+k+',.62)');g.addColorStop(.55,'rgba('+k+',.24)');g.addColorStop(.8,'rgba('+k+',.06)');g.addColorStop(1,'rgba('+k+',0)');x.fillStyle=g;x.fillRect(0,0,64,64);return gfxPuffC[k]=q}
+const gfxLamp=(x,y)=>isFloorAt(x,y+1)&&map[y][x]===0&&th(x,y,31)%6===0&&!(x>0&&isFloorAt(x-1,y+1)&&map[y][x-1]===0&&th(x-1,y,31)%6===0);
+function gfxLight(ox,oy,t,pv){gfxPace(t);const w=VW+3,h=VH+3,z=GFX_Z[zoneOf(depth)]||GFX_Z[1],S=8,all=allSee(),T=reduceMotion?0:t;
+  if(!gfxM){gfxM=document.createElement('canvas');gfxL=document.createElement('canvas');gfxA=document.createElement('canvas')}
+  if(gfxM.width!==w||gfxM.height!==h){gfxM.width=w;gfxM.height=h;gfxMD=null;for(const c of [gfxL,gfxA]){c.width=w*S;c.height=h*S}}
+  const mx=gfxM.getContext('2d'),lx=gfxL.getContext('2d'),ax=gfxA.getContext('2d');if(!gfxMD)gfxMD=mx.createImageData(w,h);
+  const D=gfxMD.data,L=[];
+  const flick=(x,y,k)=>1-k+k*Math.sin(T*.004+x*3.1+y)*Math.sin(T*.0113+y*2.3);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=ox+i-1,y=oy+j-1,k=(j*w+i)*4;let a=0;
+    if(x>=0&&y>=0&&x<W&&y<H&&seen[y][x]){const v=all||vis.has(y*W+x);a=v?255:112;
+      if(map[y][x]===0&&y<H-1&&gfxLamp(x,y)){const bad=th(x,y,33)%5===0,f=bad&&!reduceMotion?(Math.sin(T*.021+x)+Math.sin(T*.0077+y)>-.9?1:.35):flick(x,y,.05);L.push({x:x+.5,y:y+1.05,r:3.3,c:z.la,a:.62*f,g:v?.30*f:.10,lamp:[x,y,f]})}
+      if(map[y][x]===2)L.push({x:x+.5,y:y+.5,r:2.2,c:[110,225,205],a:.5,g:v?.2:.06});
+      else if(map[y][x]===3)L.push({x:x+.5,y:y+.5,r:2.4,c:[110,225,205],a:.55,g:v?.24:.06})}
+    D[k]=D[k+1]=D[k+2]=a;D[k+3]=255}
+  for(const o of roomObstacles){const c=GFX_PROP['d'+(depth<=10?1:zoneOf(depth))+'_'+(o.s!=null?o.s:th(o.x,o.y,7)%8)];if(c&&seen[o.y]&&seen[o.y][o.x]){const v=all||vis.has(o.y*W+o.x),f=flick(o.x,o.y,.12);L.push({x:o.x+.5,y:o.y+.5,r:2.9,c,a:.7*f,g:v?.32*f:.08})}}
+  for(const f of foes){const c=!f.disguised&&GFX_FOE[f.n];if(c&&(all||vis.has(f.y*W+f.x))){const p=vpos(f,t);L.push({x:p[0]+.5,y:p[1]+.6,r:2,c,a:.5,g:.22*flick(f.x,f.y,.2)})}}
+  mx.putImageData(gfxMD,0,0);
+  ax.globalCompositeOperation='source-over';ax.globalAlpha=1;ax.fillStyle='rgb('+z.am+')';ax.fillRect(0,0,w*S,h*S);ax.globalCompositeOperation='lighter';
+  const add=(x,y,r,c,a)=>{ax.globalAlpha=Math.max(0,Math.min(1,a));ax.drawImage(gfxPuff(c),(x-ox+1-r)*S,(y-oy+1-r)*S,r*2*S,r*2*S)};
+  add(pv[0]+.5,pv[1]+.5,8.5,[255,232,205],.78);for(const l of L)add(l.x,l.y,l.r*1.25,l.c,l.a);ax.globalAlpha=1;
+  lx.globalCompositeOperation='source-over';lx.imageSmoothingEnabled=true;lx.drawImage(gfxM,0,0,w*S,h*S);lx.globalCompositeOperation='multiply';lx.drawImage(gfxA,0,0);
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.globalCompositeOperation='multiply';ctx.drawImage(gfxL,-TS,-TS,w*TS,h*TS);
+  if(!gfxLow)gfxBack(ox,oy,z,pv);
+  const u=TS/32;ctx.globalCompositeOperation='source-over';
+  for(const l of L)if(l.lamp){const X=(l.lamp[0]-ox)*TS,Y=(l.lamp[1]-oy)*TS,v=l.g>.11;ctx.fillStyle='#0d0b0a';ctx.fillRect(X+10*u,Y+15*u,12*u,7*u);ctx.fillStyle='#4a4640';ctx.fillRect(X+10*u,Y+15*u,12*u,1.5*u);
+    ctx.globalAlpha=v?.45+.55*l.lamp[2]:.35;ctx.fillStyle='rgb('+l.c+')';ctx.fillRect(X+11.5*u,Y+17.5*u,9*u,3*u);ctx.fillStyle='#fffbe8';ctx.fillRect(X+13*u,Y+18.2*u,6*u,1.4*u);ctx.globalAlpha=1}
+  ctx.globalCompositeOperation='lighter';if(!gfxLow)for(const l of L){ctx.globalAlpha=Math.max(0,l.g);const r=l.r*.8;ctx.drawImage(gfxPuff(l.c),(l.x-ox-r)*TS,(l.y-oy-r)*TS,r*2*TS,r*2*TS)}
+  ctx.restore()}
+/* 部屋の外：縦穴の奥の鉄骨とケーブル。地形とは無関係の、どこまでも続く模様 */
+let gfxBP={};
+function gfxBackPat(z){const k=z.bk.join();if(gfxBP[k])return gfxBP[k];const N=384,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,N,N);
+  const col=a=>'rgb('+z.bk.map(v=>Math.round(v*a)).join()+')',ln=(x0,y0,x1,y1,w,a)=>{x.strokeStyle=col(a);x.lineWidth=w;for(const dx of [-N,0,N])for(const dy of [-N,0,N]){x.beginPath();x.moveTo(x0+dx,y0+dy);x.lineTo(x1+dx,y1+dy);x.stroke()}};
+  for(let i=0;i<4;i++){const X=i*96+20;ln(X,0,X,N,3,.45)}for(let i=0;i<6;i++)ln(0,i*64+30,N,i*64+30,2,.35);
+  for(let j=0;j<4;j++){ln(48,j*96,144,j*96+96,4,.6);ln(144,j*96,48,j*96+96,4,.6)}
+  for(const X of [44,140]){ln(X,0,X,N,12,.8);ln(X-5,0,X-5,N,1,1.35);for(let j=8;j<N;j+=24){x.fillStyle=col(.35);x.fillRect(X-1,j,3,3)}}
+  for(let i=0;i<2;i++){const Y=96+i*192;ln(0,Y,N,Y,10,.72);ln(0,Y-4,N,Y-4,1,1.25)}
+  x.lineWidth=3;for(const [a,s,p] of [[250,18,0],[276,12,2],[330,22,4]]){x.strokeStyle=col(.95);x.beginPath();for(let y=0;y<=N;y+=6)x.lineTo(a+Math.sin(y/N*Math.PI*2+p)*s,y);x.stroke()}
+  return gfxBP[k]=ctx.createPattern(c,'repeat')}
+function gfxBack(ox,oy,z,pv){const p=gfxBackPat(z),k=TS/32;if(!p||!p.setTransform||typeof DOMMatrix==='undefined')return;
+  const cam=camera(pv[0],pv[1]),bx=-cam[0]*TS*.45+(cam[0]-ox)*TS,by=-cam[1]*TS*.45+(cam[1]-oy)*TS;p.setTransform(new DOMMatrix([k,0,0,k,bx,by]));
+  const un=(x,y)=>x<0||y<0||x>=W||y>=H||!seen[y][x];ctx.globalCompositeOperation='lighter';ctx.fillStyle=p;const A=new Path2D(),B=new Path2D();
+  for(let j=0;j<=VH;j++)for(let i=0;i<=VW;i++){const x=ox+i,y=oy+j;if(!un(x,y))continue;const e=!un(x+1,y)||!un(x-1,y)||!un(x,y+1)||!un(x,y-1);(e?B:A).rect(i*TS,j*TS,TS,TS)}
+  ctx.fill(A);ctx.globalAlpha=.7;ctx.fill(B);ctx.globalAlpha=1}
+/* 1F〜5F：6F以降と同じ鉄板の絵を元に、階ごとの色・油染み・散らばったゴミで作る */
+const GFX_T={1:{b:'1',c:[150,122,88],g:1.35,junk:26,oil:3},2:{b:'2',c:[112,134,124],g:1.25,junk:10,oil:2},3:{b:'1',c:[104,98,72],g:1.2,junk:12,oil:12},4:{b:'3',c:[146,112,86],g:1.2,junk:16,oil:3},5:{b:'2',c:[126,120,84],g:1.2,junk:16,oil:6}};
+const gfxTC={};
+function gfxTex(p,d){const k=p+d;if(gfxTC[k])return gfxTC[k];const T=GFX_T[d],im=T&&texImg(p+T.b);if(!im)return null;try{
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.drawImage(im,0,0);const I=x.getImageData(0,0,256,256),D=I.data,wl=p==='w',m=.42;
+  let av=0;for(let i=0;i<D.length;i+=4)av+=D[i]*.3+D[i+1]*.59+D[i+2]*.11;av/=65536;
+  for(let i=0;i<D.length;i+=4){const l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11)/av,q=.62*T.g*Math.pow(l,.9);for(let n=0;n<3;n++)D[i+n]=Math.min(255,D[i+n]*(wl?.3:.22)+T.c[n]*q*(wl?.62:.78))}
+  x.putImageData(I,0,0);let s=d*977+(wl?31:7);const r=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff},R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a|0,b|0,w,h)};
+  if(!wl){for(let i=0;i<T.oil;i++){const X=20+r()*216,Y=20+r()*216,q=7+r()*11;x.fillStyle='rgba(10,9,8,.5)';for(let n=0;n<4;n++){x.beginPath();x.ellipse(X+(r()-.5)*q,Y+(r()-.5)*q*.6,q*(.5+r()*.5),q*(.3+r()*.3),0,0,7);x.fill()}x.fillStyle='rgba(150,170,190,.22)';x.fillRect(X-q*.4|0,Y-q*.2|0,q*.5|0,1)}
+    const P=['#8a5a38','#6f7672','#a06a3c','#4c5654','#93886c','#5f3a28'];
+    for(let i=0;i<T.junk;i++){const X=4+r()*244|0,Y=4+r()*244|0,f=P[r()*6|0],n=r()*5|0;
+      if(n===0){R(X,Y+1,5,5,'rgba(0,0,0,.5)');R(X,Y,4,4,f);R(X+1,Y+1,2,2,'#14110f')}
+      else if(n===1){R(X,Y+1,9,2,'rgba(0,0,0,.5)');R(X,Y,8,2,f);R(X,Y,8,1,'rgba(255,240,210,.25)')}
+      else if(n===2){for(let q=0;q<9;q++)R(X+q,Y+Math.round(Math.sin(q*.8)*2),1,1,q%3?'#1a1614':f)}
+      else if(n===3){R(X,Y+1,7,5,'rgba(0,0,0,.45)');R(X,Y,6,4,f);R(X,Y,6,1,'rgba(255,240,210,.3)');R(X+2,Y+2,2,1,'#14110f')}
+      else{R(X,Y,2,2,f);R(X+4,Y+3,2,1,f);R(X-2,Y+4,1,2,f)}}}
+  return gfxTC[k]=c}catch(e){return null}}
+/* 主人公：明るい輪郭と、少し大きい表示 */
+const gfxHC=new WeakMap();
+function gfxHero(sh){let o=gfxHC.get(sh);if(o)return o;const C=36;o=document.createElement('canvas');o.width=5*C;o.height=4*C;const g=o.getContext('2d');
+  const s=document.createElement('canvas');s.width=160;s.height=128;const q=s.getContext('2d');q.drawImage(sh,0,0);const I=q.getImageData(0,0,160,128),D=I.data,X=g.createImageData(5*C,4*C),E=X.data;
+  const op=(f,r,x,y)=>x>=0&&y>=0&&x<32&&y<32&&D[((r*32+y)*160+f*32+x)*4+3]>90;
+  for(let r=0;r<4;r++)for(let f=0;f<5;f++)for(let y=-2;y<34;y++)for(let x=-2;x<34;x++){const e=((r*C+y+2)*5*C+f*C+x+2)*4;
+    if(op(f,r,x,y)){const d=((r*32+y)*160+f*32+x)*4,l=(D[d]+D[d+1]+D[d+2])/3,sv=l>60&&Math.max(D[d],D[d+1],D[d+2])-Math.min(D[d],D[d+1],D[d+2])<44;for(let n=0;n<3;n++){let v=sv?l*[.975,1,1.05][n]:D[d+n];v=l>34?l+(v-l)*1.12:v;v=l>34?(v-34)*1.14+38:v;E[e+n]=Math.max(0,Math.min(255,v))}E[e+3]=255}
+    else if(op(f,r,x-1,y)||op(f,r,x+1,y)||op(f,r,x,y-1)||op(f,r,x,y+1)){const top=!op(f,r,x,y-1);E[e]=top?214:150;E[e+1]=top?240:196;E[e+2]=top?246:212;E[e+3]=top?150:88}}
+  g.putImageData(X,0,0);gfxHC.set(sh,o);return o}
+function gfxHeroDraw(sh,f,r,px,py){try{const im=gfxHero(sh),k=TS/32*1.14;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,f*36,r*36,36,36,Math.round(px+TS/2-18*k),Math.round(py+TS*1.0-34*k),Math.round(36*k),Math.round(36*k));return true}catch(e){return false}}
+function gfxFoot(px,py){const p=reduceMotion?1:.88+.12*Math.sin(now()/420);ctx.save();ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(px+TS/2,py+TS*.93,TS*.4,TS*.14,0,0,7);ctx.fill();
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.34*p;ctx.drawImage(gfxPuff([255,150,80]),px-TS*.35,py+TS*.45,TS*1.7,TS*.95);ctx.restore();
+  ctx.save();ctx.strokeStyle='rgba(255,164,96,'+(.85*p).toFixed(2)+')';ctx.lineWidth=Math.max(1.2,TS/22);ctx.beginPath();ctx.ellipse(px+TS/2,py+TS*.92,TS*.44,TS*.16,0,0,7);ctx.stroke();ctx.restore()}
+function gfxShadow(px,py){ctx.fillStyle='rgba(0,0,0,.36)';ctx.beginPath();ctx.ellipse(px+TS/2,py+TS*.9,TS*.36,TS*.12,0,0,7);ctx.fill()}
+/* 戦闘の火花・電撃・炎・破片 */
+let gfxP=[];
+const GFX_ARM={pierce:'fire',stunarm:'volt',leech:'volt',beam:'beam',blade:'beam',saw:'saw',twin:'saw',dig:'saw',gun:'spark',pile:'heavy',knock:'heavy',sisarm:'beam'};
+const GFX_C={spark:['#fff6d0','#ffd070','#ff9a40'],saw:['#fffbe0','#ffc040','#ff7a20'],fire:['#ffa030','#ff6a1c','#b83010'],volt:['#ffffff','#a8e0ff','#5aa0ff'],beam:['#ffffff','#8ff0ff','#40b0e8'],heavy:['#fff0d0','#c8b090','#806850'],hero:['#ffd0b0','#ff7a50','#c03828']};
+function gfxBurst(x,y,st,dx,dy,n,t0){if(reduceMotion)return;const C=GFX_C[st]||GFX_C.spark,m={map,x,y};
+  for(let i=0;i<n;i++){const a=Math.atan2(dy,dx)+(Math.random()-.5)*(st==='fire'?1.3:2.4),v=(st==='fire'?.6+Math.random()*2.4:2.2)+Math.random()*2.6;gfxP.push({...m,t0,d:st==='fire'?300+Math.random()*260:180+Math.random()*240,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(st==='fire'?.9:.5),g:st==='fire'?-1.5:st==='volt'?0:7,s:st==='fire'?.17:.07+Math.random()*.05,c:C,k:st==='fire'?'puff':'line'})}
+  if(st==='volt')for(let i=0;i<3;i++)gfxP.push({...m,t0:t0+i*45,d:110,k:'bolt',sd:Math.random()*99,c:C});
+  gfxP.push({...m,t0,d:130,k:'flash',s:st==='heavy'?1.1:.8,c:C});gfxP=gfxP.slice(-160);combatMotionEnd=Math.max(combatMotionEnd,t0+600);animate()}
+function gfxBreak(f,t0){if(reduceMotion)return;const n=f.boss?46:15,b=f.sz?[f.x+f.sz[0]/2-.5,f.y+f.sz[1]/2-.5]:[f.x,f.y],m={map,x:b[0],y:b[1]},cs=[f.c||'#a08060',f.c||'#a08060','#6a6e6c','#3c3a38','#b0a890'];
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,v=1+Math.random()*(f.boss?4.5:2.6);gfxP.push({...m,t0,d:420+Math.random()*320,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-2.2-Math.random()*1.6,g:9,s:.07+Math.random()*(f.boss?.16:.1),c:[cs[Math.random()*5|0]],k:'chunk',r:Math.random()*6,w:(Math.random()-.5)*14})}
+  for(let i=0;i<(f.boss?9:4);i++)gfxP.push({...m,t0:t0+i*30,d:520,vx:(Math.random()-.5)*1.2,vy:-.5-Math.random()*.5,g:0,s:.34+Math.random()*.2,k:'smoke',c:['#8a8078']});
+  gfxP.push({...m,t0,d:170,k:'flash',s:f.boss?2.6:1.25,c:GFX_C.spark});gfxP=gfxP.slice(-160);combatMotionEnd=Math.max(combatMotionEnd,t0+780);animate()}
+function gfxDrawFx(ox,oy,t){if(!gfxP.length)return;gfxP=gfxP.filter(p=>p.map===map&&t<p.t0+p.d);ctx.save();
+  for(const p of gfxP){if(t<p.t0||!(vis.has(Math.round(p.y)*W+Math.round(p.x))||allSee()))continue;const q=(t-p.t0)/p.d,s=(t-p.t0)/1000,bx=(p.x-ox+.5)*TS,by=(p.y-oy+.5)*TS;
+    ctx.globalCompositeOperation=p.k==='chunk'||p.k==='smoke'?'source-over':'lighter';ctx.globalAlpha=Math.max(0,1-q*q);
+    if(p.k==='flash'){const r=p.s*TS*(.6+q*.5);ctx.globalAlpha=(1-q)*.85;ctx.drawImage(gfxPuff(hx(p.c[1])),bx-r,by-r,r*2,r*2);continue}
+    if(p.k==='bolt'){ctx.strokeStyle=p.c[q<.4?0:1];ctx.lineWidth=Math.max(1,TS/26);ctx.beginPath();for(let i=0;i<=6;i++)ctx.lineTo(bx+(hash1(p.sd+i*7)-.5)*TS*.9,by+(i/6-.5)*TS*1.1);ctx.stroke();continue}
+    const X=bx+p.vx*s*TS,Y=by+(p.vy*s+p.g*s*s/2)*TS,c=p.c[Math.min(p.c.length-1,q*p.c.length|0)],z=p.s*TS;
+    if(p.k==='line'){const vy=p.vy+p.g*s;ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,z*.6);ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X-p.vx*.045*TS,Y-vy*.045*TS);ctx.stroke()}
+    else if(p.k==='puff'){const r=z*(1.6+q*2);ctx.globalAlpha=(1-q)*.42;ctx.drawImage(gfxPuff(hx(c)),X-r,Y-r,r*2,r*2)}
+    else if(p.k==='smoke'){const r=z*(1+q*1.4);ctx.globalAlpha=(1-q)*.3;ctx.drawImage(gfxPuff([138,128,120]),X-r,Y-r,r*2,r*2)}
+    else{ctx.save();ctx.translate(X,Y);ctx.rotate(p.r+p.w*s);ctx.fillStyle='#100e0c';ctx.fillRect(-z*.6,-z*.6,z*1.2,z*1.2);ctx.fillStyle=c;ctx.fillRect(-z*.5,-z*.5,z*.9,z*.8);ctx.restore()}}
+  ctx.restore()}
+{const _ch=combatHurt;combatHurt=function(o,n){_ch(o,n);try{if(town||!o||!(Number(n)>0))return;const h=combatMotionTrack(o).events.filter(e=>e.kind==='hurt').pop(),t0=h?h.start:now(),dx=h?h.x:0,dy=h?h.y:-1;
+    if(o===player)gfxBurst(o.x,o.y,'hero',dx,dy,7,t0);else{const near=combatMotionHeroUntil+260>now(),st=near&&player.arm?GFX_ARM[player.arm.ab]||'spark':'spark';gfxBurst(o.x,o.y,st,dx,dy,st==='saw'?18:st==='fire'?12:9,t0)}}catch(e){}};
+ const _k=kill;kill=function(f){try{if(!town&&f&&!f.disguised){const s=combatMotionStates.get(f),h=s&&s.events.filter(e=>e.kind==='hurt').pop();gfxBreak(f,h?Math.min(h.start+40,now()+260):now())}}catch(e){}return _k.apply(this,arguments)}}
+/* GFX2 ここまで */
 function drawSisBub(){if(!sisBub||!map||!player||town)return;const age=Date.now()-sisBub.at;if(age>3200){sisBub=null;return}
   const sp=player.practice?allies.find(a=>a.kind==='sis5'):null,o=sp||player,T0=now(),pv=vpos(player,T0),[cfx,cfy]=camera(pv[0],pv[1]),q=vpos(o,T0);
   const cx=(q[0]-cfx+.5)*TS,top=(q[1]-cfy)*TS-TS*.25,fs=Math.max(11,Math.round(TS*.42));ctx.save();ctx.font='bold '+fs+'px sans-serif';
@@ -4510,10 +4623,10 @@ function drawMain(){if(!map)return;
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';const font='bold '+Math.floor(TS*.84)+'px "Share Tech Mono", monospace';ctx.font=font;const Z=ZP(),lock=foes.some(f=>f.boss);
   const txt=(g,x,y,col)=>{ctx.lineWidth=Math.max(2,TS/8);ctx.strokeStyle='rgba(8,7,6,.9)';ctx.strokeText(g,x,y);ctx.fillStyle=col;ctx.fillText(g,x,y)},ds=Math.max(2,Math.round(TS/14)),hb=Math.max(2,Math.round(TS/12));
   for(let vy=0;vy<=VH;vy++)for(let vx=0;vx<=VW;vx++){const x=ox+vx,y=oy+vy;if(x<0||y<0||x>=W||y>=H||!seen[y][x])continue;
-    const v=vis.has(y*W+x)||allSee(),px=vx*TS,py=vy*TS,t=map[y][x];
-    if(t===0){drawWall(x,y,px,py,v);
+    const v=vis.has(y*W+x)||allSee(),gv=v||gfxOn(),px=vx*TS,py=vy*TS,t=map[y][x];
+    if(t===0){drawWall(x,y,px,py,gv);
       if(town){const sg=townSigns.get(y*W+x);if(sg&&sg!=='家'){if(ISO_SIGN.has(sg))drawIsoIcon(sg,px,py,v,x,y);else drawSignIcon(sg,px,py,v)}}continue}
-    drawFloor(x,y,px,py,v);
+    drawFloor(x,y,px,py,gv);
 
     if(!town&&!eden){
       if(depth<=10&&oilAt(x,y)){
@@ -4526,7 +4639,7 @@ function drawMain(){if(!map)return;
         ctx.fillStyle=v?'#9a6a3a':'#4d3a24';ctx.beginPath();ctx.moveTo(px+8*u,py+2*u);ctx.lineTo(px+15*u,py+13*u);ctx.lineTo(px+1*u,py+13*u);ctx.closePath();ctx.fill();
         ctx.fillStyle=v?'#2a1d12':'#1a130c';ctx.beginPath();ctx.moveTo(px+8*u,py+6*u);ctx.lineTo(px+11*u,py+13*u);ctx.lineTo(px+5*u,py+13*u);ctx.closePath();ctx.fill();
         ctx.strokeStyle='#15120e';ctx.beginPath();ctx.moveTo(px+8*u,py+2*u);ctx.lineTo(px+15*u,py+13*u);ctx.lineTo(px+1*u,py+13*u);ctx.closePath();ctx.stroke()}
-      else if(ob&&drawDunProp(ob,px,py,v)){}
+      else if(ob&&drawDunProp(ob,px,py,gv)){}
       else if(ob){const u=TS/16;ctx.fillStyle=v?'#151717':'#111311';ctx.fillRect(px+2*u,py+11*u,12*u,3*u);
         ctx.fillStyle=ob.kind==='appliance'?'#7d8580':ob.kind==='pipe'?'#756c58':'#8a6951';ctx.fillRect(px+3*u,py+4*u,10*u,9*u);
         ctx.fillStyle=ob.kind==='appliance'?'#3b4c4a':ob.kind==='pipe'?'#3c3027':'#493426';ctx.fillRect(px+4*u,py+5*u,8*u,4*u);
@@ -4538,19 +4651,19 @@ function drawMain(){if(!map)return;
     if(t===2){if(drawSpr('ハシゴ',px,py,v?1:.45)){if(lock){ctx.fillStyle='rgba(255,90,70,'+(v?.3:.18)+')';ctx.fillRect(px,py,TS,TS)}}else txt('<',px+TS/2,py+TS/2+1,lock?(v?'#ff6a5a':'#7a3028'):(v?'#7ad6c8':'#3a6a63'))}
     else if(t===3){if(!drawSpr('ラボ端末',px,py,v?1:.45))txt('L',px+TS/2,py+TS/2+1,v?'#7ad6c8':'#3a6a63')}
     else if(tr&&(tr.shown||allSee())){if(!drawSpr('罠_'+tr.type,px,py,v?1:.45)&&!drawSpr('罠',px,py,v?1:.45))txt('^',px+TS/2,py+TS/2+1,v?'#ff6a5a':'#7a3028')}}
-  drawTownUnder(ox,oy);
+  drawTownUnder(ox,oy);const gfx=gfxOn();if(gfx){try{gfxLight(ox,oy,T0,pv)}catch(e){}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   const cell=(x,y)=>({px:(x-ox)*TS,py:(y-oy)*TS,in:x>=ox&&y>=oy&&x<=ox+VW&&y<=oy+VH&&(vis.has(y*W+x)||allSee())});
   for(const m of falls){const c=cell(m.x,m.y);if(c.in){ctx.fillStyle='rgba(0,0,0,'+(.3+.15*(3-m.t))+')';ctx.beginPath();ctx.ellipse(c.px+TS/2,c.py+TS*.62,TS*(.22+.06*(3-m.t)),TS*(.12+.035*(3-m.t)),0,0,7);ctx.fill();
     if(m.t<=1){const T=reduceMotion?0:(now()%600)/600;ctx.save();ctx.globalAlpha=.9;drawSpr('スクラップ',c.px,c.py-TS*(1.1-.5*T));ctx.restore()}}}
   for(const f of foes)if(f.vent>0){ctx.fillStyle='rgba(255,120,60,'+(f.vent===1?.3:.18)+')';for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const c=cell(f.x+i,f.y+j);if(c.in&&walk(f.x+i,f.y+j))ctx.fillRect(c.px,c.py,TS,TS)}}
-  const glyph=(x,y,g,col,sn,tint,o,mv)=>{const c=cell(x,y);if(!c.in)return null;if(mv){const p=vpos(mv,T0);c.px=Math.round((p[0]-ox)*TS);c.py=Math.round((p[1]-oy)*TS)}else drawFloor(x,y,c.px,c.py,true);
+  const glyph=(x,y,g,col,sn,tint,o,mv)=>{const c=cell(x,y);if(!c.in)return null;if(mv){const p=vpos(mv,T0);c.px=Math.round((p[0]-ox)*TS);c.py=Math.round((p[1]-oy)*TS)}else if(!gfx)drawFloor(x,y,c.px,c.py,true);if(gfx&&o)gfxShadow(c.px,c.py);
     if(!(o?drawActor(sn,c.px,c.py,o,tint):drawSpr(sn,c.px,c.py,null,tint)))txt(g,c.px+TS/2,c.py+TS/2+1,col);return c};
   const lootMark=(px,py,x,y)=>{const t=now()/1000,ph=((x*7+y*13)%10)/10,a=.85+.15*Math.sin((t+ph)*3);ctx.save();
       ctx.fillStyle='rgba(255,200,70,'+(a*.42)+')';ctx.beginPath();ctx.ellipse(px+TS/2,py+TS*.8,TS*.46,TS*.18,0,0,7);ctx.fill();
       ctx.strokeStyle='rgba(255,220,90,'+a+')';ctx.lineWidth=Math.max(1.5,TS*.09);ctx.beginPath();ctx.ellipse(px+TS/2,py+TS*.8,TS*.46,TS*.18,0,0,7);ctx.stroke();
       const s=((t*.6+ph)%1.6);if(s<.35){const k=Math.sin(s/.35*Math.PI),cx=px+TS*.8,cy=py+TS*.2,r=TS*.2*k;ctx.fillStyle='rgba(255,246,200,'+(.9*k)+')';ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r*.25,cy-r*.25);ctx.lineTo(cx+r,cy);ctx.lineTo(cx+r*.25,cy+r*.25);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r*.25,cy+r*.25);ctx.lineTo(cx-r,cy);ctx.lineTo(cx-r*.25,cy-r*.25);ctx.closePath();ctx.fill()}
       ctx.restore()};
-  for(const it of items){const c=cell(it.x,it.y);if(!c.in)continue;drawFloor(it.x,it.y,c.px,c.py,true);if(seen[it.y]&&seen[it.y][it.x])lootMark(c.px,c.py,it.x,it.y);
+  for(const it of items){const c=cell(it.x,it.y);if(!c.in)continue;if(!gfx)drawFloor(it.x,it.y,c.px,c.py,true);if(seen[it.y]&&seen[it.y][it.x])lootMark(c.px,c.py,it.x,it.y);
     if(!drawSpr(itemSpr(it),c.px,c.py,null,itemTint(it)))txt(it.g,c.px+TS/2,c.py+TS/2+1,ITEMC[it.kind]||'#e8dfcf')}
   const mk=Math.max(3,Math.round(TS/8));
   const bigF=[];for(const f of foes){if(f.sz){bigF.push(f);continue}if(f.disguised){const c0=cell(f.x,f.y);if(c0.in&&visible(f)){const q=vpos(f,T0);lootMark(Math.round((q[0]-ox)*TS),Math.round((q[1]-oy)*TS),f.x,f.y)}}
@@ -4569,10 +4682,10 @@ function drawMain(){if(!map)return;
   for(const a of allies){if(!town&&(vis.has(a.y*W+a.x)||allSee())){const p=vpos(a,T0);lootMark(Math.round((p[0]-ox)*TS),Math.round((p[1]-oy)*TS),a.x,a.y)}const c=glyph(a.x,a.y,a.g,a.c,a.sn||a.n,null,a,a);if(c&&a.hacked){ctx.save();ctx.strokeStyle='rgba(120,240,120,.9)';ctx.lineWidth=2;ctx.strokeRect(c.px+1.5,c.py+1.5,TS-3,TS-3);ctx.fillStyle='#80f080';ctx.font='bold '+Math.round(TS*.3)+'px monospace';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(String(a.hacked),c.px+3,c.py+2);ctx.restore()}if(c){const bw=TS-6,r=Math.max(0,Math.min(1,a.hp/a.maxhp));ctx.fillStyle='#16302c';ctx.fillRect(c.px+3,c.py+TS-hb-1,bw,hb);ctx.fillStyle=r<.3?'#e3584a':'#62b8ab';ctx.fillRect(c.px+3,c.py+TS-hb-1,Math.round(bw*r),hb)}}
   const t=now(),shaking=t<fx.shake;
   {const c=cell(player.x,player.y);c.px=Math.round((pv[0]-ox)*TS);c.py=Math.round((pv[1]-oy)*TS);if(c.in){
-    ctx.fillStyle='rgba(239,138,69,.2)';ctx.fillRect(c.px,c.py,TS,TS);ctx.strokeStyle='rgba(239,138,69,.8)';ctx.lineWidth=Math.max(1.5,TS/16);ctx.strokeRect(c.px+1,c.py+1,TS-2,TS-2);
+    gfxFoot(c.px,c.py);
     const k=shaking&&!reduceMotion?(fx.shake-t)/320:0,dx=(hash1(Math.floor(t/18)+11)*2-1)*TS*.18*k,dy=(hash1(Math.floor(t/18)+59)*2-1)*TS*.12*k;
     if(player.hide?(ctx.save(),ctx.strokeStyle='rgba(255,220,160,.45)',ctx.setLineDash([3,3]),ctx.strokeRect(c.px+dx+1.5,c.py+dy+1.5,TS-3,TS-3),ctx.restore(),!drawSpr('スクラップ',c.px+dx,c.py+dy)):!drawActor('主人公',c.px+dx,c.py+dy,player))txt(player.hide?'%':'@',c.px+TS/2+dx,c.py+TS/2+1+dy,shaking?'#ff7a66':'#ef8a45')}}
-  drawCombatImpacts(ox,oy,t);drawTownCanopy(ox,oy);drawThruFront(ox,oy);drawMarketLights(ox,oy,t);drawShopIcons(ox,oy);drawAir(ox,oy,t);
+  drawCombatImpacts(ox,oy,t);gfxDrawFx(ox,oy,t);drawTownCanopy(ox,oy);drawThruFront(ox,oy);drawMarketLights(ox,oy,t);drawShopIcons(ox,oy);drawAir(ox,oy,t);
   if(tapMark){const tm=tapMark,fade=tm.end?Math.max(0,1-(t-tm.end)/450):1,[mx,my]=markPos();
     if(fade>0&&mx>=ox&&my>=oy&&mx<ox+VW&&my<oy+VH){const px=(mx-ox)*TS,py=(my-oy)*TS,col=MARKC[tm.kind]||MARKC.go,pl=.6+.4*Math.sin((t-tm.t0)/110);
       ctx.fillStyle='rgba('+col+','+(.28*fade*pl).toFixed(3)+')';ctx.fillRect(px,py,TS,TS);
