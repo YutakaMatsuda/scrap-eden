@@ -606,7 +606,7 @@ canvas{image-rendering:pixelated}
 
 <div class="wrap">
   <header>
-    <h1>スクラップエデン<small id="ver">テスト版 2026.12.24</small><span class="dbgbadge" id="dbgBadge" hidden>DEBUG</span></h1>
+    <h1>スクラップエデン<small id="ver">テスト版 2026.12.25</small><span class="dbgbadge" id="dbgBadge" hidden>DEBUG</span></h1>
     <div class="sub">軌道エレベーターの縦穴に積もったパーツとゴミの山、ガベージダンジョン。上へ行くほど、貴重なガベージが眠っている。だから誰もが、高く高く登る。妹とふたりで、エデンへ行くために。</div>
   </header>
 
@@ -783,7 +783,7 @@ const FOES=[
   {n:'改造ハイエナ',g:'B',c:'#e07a5a',hp:18,atk:8,def:2,eva:15,z:2,min:16,b:4,xp:26,ab:'fast'},
   {n:'高圧バルブ砲',g:'V',c:'#c9d4b0',hp:22,atk:9,def:4,eva:0,z:2,min:16,b:4,xp:26,ab:'turret'},
   {n:'スクラップゴーレム',g:'K',c:'#a08a70',hp:38,atk:11,def:5,eva:0,z:2,min:16,b:4,xp:34,ab:'slow'},
-  {n:'処理場の番人',g:'W',c:'#e8b74a',hp:42,atk:12,def:5,eva:6,z:3,min:21,b:5,xp:40},
+  {n:'処理場の番人',cr:.2,g:'W',c:'#e8b74a',hp:42,atk:12,def:5,eva:6,z:3,min:21,b:5,xp:40},
   {n:'ハッカー・ドローン',g:'z',c:'#c9a0e8',hp:24,atk:10,def:2,eva:25,z:3,min:21,b:5,xp:36,ab:'hack'},
   {n:'熱線スライム',g:'O',c:'#e07040',hp:30,atk:10,def:2,eva:0,z:3,min:21,b:5,xp:30,ab:'split'},
   {n:'溶接ロボ',g:'u',c:'#f0a050',hp:30,atk:10,def:4,eva:5,z:3,min:22,b:5,xp:38,ab:'shooter',rng:4},
@@ -792,18 +792,18 @@ const FOES=[
   {n:'ミミック炉',g:'Q',c:'#f2e6c8',hp:34,atk:13,def:4,eva:5,z:3,min:26,b:6,xp:44,ab:'mimic'},
   {n:'EMPグモ',g:'j',c:'#9fc8e8',hp:34,atk:13,def:3,eva:20,z:4,min:31,b:7,xp:50,ab:'emp'},
   {n:'位相ドローン',g:'p',c:'#b0b8f0',hp:30,atk:13,def:2,eva:28,z:4,min:31,b:7,xp:52,ab:'blink'},
-  {n:'軌道ハンター',g:'N',c:'#e0e8f0',hp:32,atk:11,def:4,eva:18,z:4,min:31,b:7,xp:56,ab:'fast'},
+  {n:'軌道ハンター',cr:.2,g:'N',c:'#e0e8f0',hp:32,atk:11,def:4,eva:18,z:4,min:31,b:7,xp:56,ab:'fast'},
   {n:'装甲警備兵',g:'P',c:'#9aa8b8',hp:42,atk:15,def:7,eva:5,z:4,min:36,b:8,xp:58},
   {n:'外壁タレット',g:'Z',c:'#c0d0e0',hp:34,atk:13,def:6,eva:0,z:4,min:36,b:8,xp:52,ab:'turret'},
   {n:'自爆ドローン改',g:'E',c:'#ff6a50',hp:22,atk:12,def:0,eva:20,z:4,min:36,b:8,xp:44,ab:'explode'},
   {n:'白い監視機',g:'i',c:'#f2f2ea',hp:40,atk:16,def:5,eva:15,z:5,min:41,b:9,xp:64,ab:'shooter',rng:5},
   {n:'ノイズの塊',g:'c',c:'#c0c0c8',hp:48,atk:15,def:3,eva:12,z:5,min:41,b:9,xp:66,ab:'hack'},
-  {n:'処刑用ドローン',g:'l',c:'#ff8a7a',hp:38,atk:14,def:4,eva:15,z:5,min:41,b:9,xp:70,ab:'fast'},
+  {n:'処刑用ドローン',cr:.2,g:'l',c:'#ff8a7a',hp:38,atk:14,def:4,eva:15,z:5,min:41,b:9,xp:70,ab:'fast'},
   {n:'修復ユニット',g:'J',c:'#9fe0c8',hp:44,atk:11,def:5,eva:15,z:5,min:46,b:10,xp:62,ab:'medic'},
   {n:'迎撃タレット',g:'F',c:'#e8e8f0',hp:40,atk:16,def:6,eva:0,z:5,min:46,b:10,xp:66,ab:'turret'},
   {n:'完全装甲ゴーレム',g:'k',c:'#b8b8b0',hp:76,atk:20,def:11,eva:0,z:5,min:46,b:10,xp:80,ab:'slow'},
   {n:'掘削ロボ',g:'D',c:'#d0a050',hp:28,atk:9,def:5,eva:0,z:2,min:13,b:3,xp:28,ab:'digger'},
-  {n:'バルブ蟹',g:'y',c:'#c9b07a',hp:24,atk:8,def:5,eva:5,z:2,min:12,b:3,xp:24},
+  {n:'バルブ蟹',cr:.2,g:'y',c:'#c9b07a',hp:24,atk:8,def:5,eva:5,z:2,min:12,b:3,xp:24},
   {n:'ボルト蝙蝠',g:'v',c:'#b0c4e0',hp:20,atk:10,def:1,eva:25,z:2,min:16,b:4,xp:28,ab:'drain'},
   {n:'サビ吐きムカデ',g:'g',c:'#d08050',hp:30,atk:10,def:3,eva:8,z:2,min:16,b:4,xp:30,ab:'rust'},
   {n:'ステインアメーバ',g:'o',c:'#c0703a',hp:42,atk:13,def:3,eva:5,z:3,min:30,b:6,xp:48,ab:'rust'},{n:'ステインアメーバ',g:'o',c:'#c0703a',hp:46,atk:14,def:3,eva:5,z:4,min:31,b:7,xp:52,ab:'rust'},
@@ -1764,12 +1764,13 @@ function combatAttack(o,target,kind='melee'){
  return e;
 }
 function combatHurt(o,n){
+ const big=now()-combatCritAt<60;combatCritAt=-1e9;
  if(town||!o||typeof o!=='object'||!(Number(n)>0))return;
  combatMotionContext();const t=now(),base=combatMotionBase(),p=combatMotionPending.get(o);combatMotionPending.delete(o);
  let start=base,x,y;if(p&&p.map===map&&t<=p.until){start=Math.max(start,p.impact);x=o.x-p.x;y=o.y-p.y}else{const d=o.dir||o._fd||[0,1];x=-d[0];y=-d[1]}
  const len=Math.hypot(x,y)||1;x/=len;y/=len;const s=combatMotionTrack(o);s.events=s.events.filter(e=>e.start+e.duration>t);
  const last=s.events.filter(e=>e.kind==='hurt').pop();if(last)start=Math.max(start,last.start+65);start=Math.min(start,base+550);
- const big=Number(n)>=(o.maxhp||1)*(o.boss?.12:o===player?.25:.4),duration=big?500:340;combatMotionPush(o,{kind:'hurt',big,start,duration,x,y,map});
+ const duration=big?500:340;combatMotionPush(o,{kind:'hurt',big,start,duration,x,y,map});
  combatMotionBursts.push({x:o.x,y:o.y,start,duration:180,map,area:false,hero:o===player});combatMotionBursts=combatMotionBursts.slice(-32);
 }
 function combatFeedback(x,y,text){
@@ -1945,8 +1946,10 @@ function startIdle(){if(!idleRaf&&typeof requestAnimationFrame==='function')idle
 
 /* ---------- 戦闘 ---------- */
 function pstats(){const a=ps(player.arm),l=ps(player.leg);return{atk:a.atk+Math.floor(player.lv/2),acc:80+a.acc+(l.acc||0),def:l.def,eva:Math.max(0,l.eva-(oilAt(player.x,player.y)?10:0))}}
+/* 会心の直後の1発だけ、震えを大きくする */
+let combatCritAt=-1e9;
 function strike(a,d,o={}){const hit=o.sure?100:Math.min(95,Math.max(5,a.acc+10-(d.eva||0)));if(rnd(100)>=hit)return null;
-  let dmg=Math.max(1,a.atk+rnd(3)-1-(d.def||0));const crit=!!o.crit||Math.random()<(o.cr||.1);if(crit)dmg=Math.ceil(dmg*1.5);return{dmg,crit}}
+  let dmg=Math.max(1,a.atk+rnd(3)-1-(d.def||0));const crit=!!o.crit||Math.random()<(o.cr??.1);if(crit)dmg=Math.ceil(dmg*1.5);combatCritAt=crit?now():-1e9;return{dmg,crit}}
 const sisMute=()=>(!!mem.endB&&!mem.endC)||(!town&&!!player&&!!player.hard);
 let logSeq=0;
 function renderLog(){const el=$('log');if(!el)return;const key=logSeq+':'+logs.length;if(el._k===key)return;
@@ -2001,7 +2004,7 @@ function counterBack(f){if(over||!hasAb(player.arm,'sisarm')||!foes.includes(f)|
   if(Math.random()<.3){say('妹の腕が、握り返した。','real');playerAttack(f)}}
 function hitPlayer(f,ranged){combatAttack(f,player,ranged?'ranged':'melee');
   if(ranged){beamFx(f.x,f.y,player.x,player.y);sfx('enemy_shot',{pan:sndPan(f)})}
-  const r=strike(f,pstats(),{cr:hasPier('regret')?.4:.1});
+  const r=strike(f,pstats(),{cr:Math.max(f.cr||0,hasPier('regret')?.4:0)});
   if(!r){sfx('dodge',{pan:sndPan(f)});say(f.n+(ranged?'の砲撃':'の攻撃')+'をかわした。');pop(player.x,player.y,'MISS','#8d8273');
     if(hasAb(player.leg,'spring')&&!player.counter){player.counter=true;say('バネ脚で見切った！ 次の攻撃は必ず当たって会心になる。','good')}counterBack(f);return}
   if(!ranged&&hasAb(player.leg,'parry')&&Math.random()<.2){sfx('parry',{pan:sndPan(f)});say(f.n+'の攻撃を受け流した。','good');pop(player.x,player.y,'PARRY','#62b8ab');counterBack(f);return}
@@ -2017,7 +2020,7 @@ function hitPlayer(f,ranged){combatAttack(f,player,ranged?'ranged':'melee');
   if(!ranged&&hasAb(player.leg,'reactive')&&foes.includes(f)&&!f.fleeing){const b=Math.max(2,Math.round(dmg*.3));f.hp-=b;f.awake=true;pop(f.x,f.y,'-'+b,'#e8b74a');say('反応装甲が、'+f.n+'に'+b+'のダメージを返した。');afterHit(f)}
   wearPart(player.leg,1);counterBack(f)}
 const allyDownMsg=a=>a.n+(a.kind==='android'||/賞金稼ぎ/.test(a.n)?'が力尽きた…':'が壊れてしまった…');
-function hitAlly(f,a){combatAttack(f,a,'melee');if(a.noHurt){say(f.n+'が妹にとびかかった。','bad');say('妹「きゃっ！」','sis');return}const r=strike(f,a);if(!r){say(a.n+'は'+f.n+'の攻撃をかわした。');pop(a.x,a.y,'MISS','#8d8273');return}
+function hitAlly(f,a){combatAttack(f,a,'melee');if(a.noHurt){say(f.n+'が妹にとびかかった。','bad');say('妹「きゃっ！」','sis');return}const r=strike(f,a,{cr:f.cr||0});if(!r){say(a.n+'は'+f.n+'の攻撃をかわした。');pop(a.x,a.y,'MISS','#8d8273');return}
   a.hp-=r.dmg;pop(a.x,a.y,'-'+r.dmg,'#e3584a');sfx('ally_hurt',{pan:sndPan(a)});say(f.n+'が'+a.n+'に'+r.dmg+'のダメージ。','bad');
   if(a.kind==='sis5'&&a.hp>0)say('妹「いたっ！」','sis');
   if(a.hp<=0){allyDown(a)}}
@@ -2244,7 +2247,7 @@ function foeAct(f){if(f.sz&&!f._big){const sz=f.sz,ax=f.x,ay=f.y,t=nearT(f,playe
   if(f.rare&&!f.noticed&&inSight){f.noticed=true;say('うつろな足取りで歩くサイボーグがいる。顔は、つぶれていて見えない。','loot');sis('rare'+turn,'……あれは、逃げて。早く行こう。',true)}
   if(!f.awake&&inSight&&d<=6&&(!hasAb(player.leg,'silent')||d<=2||Math.random()<.1))f.awake=true;
   {const dc=f.ab!=='turret'&&foes.find(o=>o!==f&&o.decoy>0&&cheb(o.x,o.y,f.x,f.y)<=8);
-    if(dc){f.awake=true;if(canHit(f.x,f.y,dc.x,dc.y)){const r=strike(f,dc);
+    if(dc){f.awake=true;if(canHit(f.x,f.y,dc.x,dc.y)){const r=strike(f,dc,{cr:f.cr||0});
         if(r){dc.hp-=r.dmg;if(visible(dc)){pop(dc.x,dc.y,'-'+r.dmg,'#e8b74a');say(f.n+'が、身代わりの'+dc.n+'を攻撃した。'+r.dmg+'のダメージ。')}if(dc.hp<=0){foes=foes.filter(o=>o!==dc);if(visible(dc))say(dc.n+'は壊れた。')}}
         return}
       stepToward(f,dc.x,dc.y);return}}
